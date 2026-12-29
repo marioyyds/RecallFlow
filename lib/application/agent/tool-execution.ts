@@ -99,7 +99,11 @@ export async function runParallelBatch(toolCalls: any, o: any) {
 
   const groups = planParallelGroups(calls.slice(0, limit), {
     isParallelSafe: (name: string) => getToolMetadata(name).parallelSafe === true,
-    shouldSkip: (name: string, args: Record<string, unknown>) => {
+    shouldSkip: (name: string, args: Record<string, unknown>, index: number) => {
+      // 已经在流式阶段提前执行过的调用（按原下标/调用 id 标记）不能再跑一遍。
+      if (typeof o.isPrecomputed === 'function' && o.isPrecomputed(index, name, args)) {
+        return true;
+      }
       // 四条安全边界：任务权限 / 停用 / 参数非法 / 需要审批，任一命中就退回串行路径。
       // 判定条件与下面循环里的完全一致，避免"预执行了但循环会拒绝"的空转。
       if (typeof o.isToolAllowed === 'function' && !o.isToolAllowed(name)) return true;
@@ -146,13 +150,16 @@ export async function runParallelBatch(toolCalls: any, o: any) {
         // 登录拦截识别要看「动作前 URL → 动作后 URL」。并行执行时若不在调用点
         // 记下它，后处理阶段读到的 ctx.pageUrl 可能已经被同组另一个调用改掉。
         const beforeUrl = o.ctx.pageUrl;
+        if (getToolMetadata(tc.name).readOnly !== true) {
+          o.ctx.lastMutationAt = Date.now();
+        }
         try {
           const res = await withTimeout(
             () => executeAnyTool(tc.name, tc.args, o.ctx),
             metadata.timeoutMs || o.budget.toolTimeoutMs,
             o.signal
           );
-          return { index: i, res, ms: Date.now() - t0, beforeUrl };
+          return { index: i, res, ms: Date.now() - t0, beforeUrl, completedAt: Date.now() };
         } catch (e) {
           // 单个工具失败不能拖垮整组（串行路径同样是 catch 后继续）。
           return {
@@ -160,6 +167,7 @@ export async function runParallelBatch(toolCalls: any, o: any) {
             res: { result: e && (e as Caught).name === 'AbortError' ? '任务已取消。' : (e as Caught).message, ok: false },
             ms: Date.now() - t0,
             beforeUrl,
+            completedAt: Date.now(),
           };
         }
       })

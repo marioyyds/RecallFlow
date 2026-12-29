@@ -1,5 +1,6 @@
 // User-observable interactions with the current page.
-import { elementSelector } from '../page-text.ts';
+import { describeElement, elementSelector } from '../page-text.ts';
+import { targetIdentity } from '../../../shared/browse-target.ts';
 import { waitForSettle } from '../settle.ts';
 import {
   editableTextOnlyWhitespaceDiffers,
@@ -48,6 +49,11 @@ export function staleClickTargetFailure(el: any) {
   };
 }
 
+function currentTarget(el: Element, params: any) {
+  return !params.browseIdentity || (el.isConnected &&
+    targetIdentity(performance.timeOrigin, location.href, describeElement(el, 0)) === params.browseIdentity);
+}
+
 async function cmdClick(params: any) {
   const els = findElementsFor(params);
   if (!els.length) return { ok: false, error: targetMissError(params) };
@@ -59,6 +65,8 @@ async function cmdClick(params: any) {
   const ready = await ensureActionable(el);
   const staleAfterWait = staleClickTargetFailure(el);
   if (staleAfterWait) return staleAfterWait;
+  if (!currentTarget(el, params) || (params.browseIdentity && !ready))
+    return { ok: false, error: '按钮已变化或被遮挡' };
   if (!ready) {
     // 自愈：被遮挡或 pointer-events 受限时，退化为程序化 click（绕过遮挡），
     // 仍失败则如实上报，交由后台用 CDP 可信事件兜底。
@@ -349,6 +357,10 @@ async function cmdTypeText(params: any) {
         : params.text
   );
   const before = editableValue(el) || '';
+  if (params.fastEmptyOnly && (before || !currentTarget(el, params) || !el.isConnected || firstTarget(params) !== el ||
+      !(el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && ['text', 'email', 'search', 'tel', 'url'].includes(el.type))))) {
+    return { ok: false, error: '快填目标已变化或已有内容' };
+  }
   const next = params.clearFirst === true ? text : before + text;
   let strategy = 'native-value';
   try {
@@ -475,13 +487,19 @@ function cmdSelectOption(params: any) {
   if (!el) return { ok: false, error: '未找到 select 元素' };
   if (el.tagName !== 'SELECT') return { ok: false, error: '目标元素不是 select' };
   if (el.disabled) return { ok: false, error: 'select 元素不可用' };
+  if (!currentTarget(el, params)) return { ok: false, error: '下拉框已变化' };
   const options = Array.from<any>(el.options || []);
+  if (params.browseIdentity && (el.multiple || options.filter(o =>
+      String(o.textContent || '').trim() === params.label).length !== 1))
+    return { ok: false, error: '需要唯一匹配的单选项' };
   let index = -1;
   if (params.index !== undefined && params.index !== null) index = Number(params.index);
   else if (params.value !== undefined) index = options.findIndex((o) => o.value === String(params.value));
   else if (params.label !== undefined) index = options.findIndex((o) => String(o.textContent || '').trim() === String(params.label).trim());
   if (!Number.isInteger(index) || index < 0 || index >= options.length) return { ok: false, error: '未找到匹配的 option' };
   if (options[index].disabled) return { ok: false, error: '目标 option 已禁用' };
+  if (params.browseIdentity && options[index].closest('optgroup[disabled]'))
+    return { ok: false, error: '选项组已禁用' };
   const before = el.selectedIndex;
   try {
     el.selectedIndex = index;

@@ -246,7 +246,9 @@ test('工具总数记录在案（当前远超项目自定目标 ≤25，属待�
 // 同日收紧契约：声明 CLICK 的步骤必须给 verify（update_plan 会拒绝），且
 // “省略 allowedOperations = 快路不启动”必须写进 schema —— 这两条不写，模型就
 // 会以为自己授权了快路、实际整轮被关掉。实测 44069，显式上调到 44300。
-const SCHEMA_BYTES_BUDGET = 44300;
+// 2026-12-27：type_text 新增可选 generate（独立文本生成通道，仍走原审批/回读），
+// 实测 44746，显式上调到 45000。这是有意契约变化，不是无声膨胀。
+const SCHEMA_BYTES_BUDGET = 45000;
 
 test('工具定义体积不得超出预算（防 prompt 无声膨胀）', () => {
   const bytes = (v) => Buffer.byteLength(JSON.stringify(v), 'utf8');

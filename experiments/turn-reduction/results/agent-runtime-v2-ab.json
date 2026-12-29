@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-28T13:09:04.632Z",
+  "fixture": "/search",
+  "instruction": "搜索咖啡，排除广告，按页面顺序列出前三款商品的标题和价格",
+  "mock": "local HTTP/SSE scripted model (no external requests)",
+  "samples": 1,
+  "goals": {
+    "checked": [
+      "真实 DOM: __searched===1, __renderedCount===5",
+      "最终面板回答含三款标题与价格",
+      "不含被排除广告"
+    ]
+  },
+  "results": {
+    "v2": {
+      "calls": 1,
+      "compactCalls": 1,
+      "slowCalls": 0,
+      "classifyCalls": 0,
+      "elapsedMs": 1918,
+      "searched": 1,
+      "rendered": 5,
+      "finalAnswerCorrect": true,
+      "pageTitle": "夹具站内搜索",
+      "snapshotRequests": 1
+    },
+    "legacy": {
+      "calls": 4,
+      "compactCalls": 0,
+      "slowCalls": 4,
+      "classifyCalls": 0,
+      "elapsedMs": 1554,
+      "searched": 1,
+      "rendered": 5,
+      "finalAnswerCorrect": true
+    },
+    "formV2": {
+      "calls": 0,
+      "quantityUnchanged": true,
+      "submitted": false,
+      "product": "coffee-b",
+      "address": "上海"
+    },
+    "staleTargetV2": {
+      "searched": 0,
+      "blocked": true
+    },
+    "flightQueryV2": {
+      "calls": 1,
+      "compactCalls": 1,
+      "classifyCalls": 0,
+      "depdate": "2026-12-29",
+      "observationHasFlights": true,
+      "finalAnswerHasEvidence": true
+    }
+  }
+}

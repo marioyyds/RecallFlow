@@ -32,6 +32,7 @@ test('设置页提供独立的远程 JEV 配置', () => {
   for (const id of [
     'jev-enabled',
     'jev-shadow-mode',
+    'jev-image-input',
     'jev-base-url',
     'jev-api-key',
     'jev-model',
@@ -41,6 +42,7 @@ test('设置页提供独立的远程 JEV 配置', () => {
     'jev-max-actions',
     'jev-max-repeated',
     'jev-max-candidates',
+    'jev-snapshot-lease',
     'jev-min-edge-confidence',
     'jev-schema-version',
     'test-jev',
@@ -96,6 +98,12 @@ test('旧设置的 JEV 配置缺失字段时补默认值并限制数值范围', 
   );
   assert.equal(mergeJevSettings({ maxElementCandidates: 1 }).maxElementCandidates, 5);
   assert.equal(mergeJevSettings({ maxElementCandidates: 999 }).maxElementCandidates, 100);
+  assert.equal(JEV_SETTINGS_DEFAULTS.snapshotLeaseMs, 300);
+  assert.equal(mergeJevSettings({ snapshotLeaseMs: 0 }).snapshotLeaseMs, 0);
+  assert.equal(mergeJevSettings({ snapshotLeaseMs: 99999 }).snapshotLeaseMs, 2000);
+  assert.equal(JEV_SETTINGS_DEFAULTS.imageInput, false);
+  assert.equal(mergeJevSettings({ imageInput: true }).imageInput, true);
+  assert.equal(mergeJevSettings({ imageInput: 'yes' }).imageInput, false);
   assert.equal(mergeJevSettings({ minEdgeConfidence: -1 }).minEdgeConfidence, 0);
   assert.equal(mergeJevSettings({ minEdgeConfidence: 2 }).minEdgeConfidence, 1);
   assert.equal(mergeJevSettings({ minEdgeConfidence: 0.84 }).minEdgeConfidence, 0.84);

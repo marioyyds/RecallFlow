@@ -1199,6 +1199,80 @@
     }
     return (hash >>> 0).toString(16).padStart(8, "0");
   }
+  var targetVersions = /* @__PURE__ */ new WeakMap();
+  var targetWatcher;
+  var stopWatch;
+  var watchRevision = 0;
+  var watchCleanup;
+  function bumpWatchRevision() {
+    watchRevision += 1;
+  }
+  function watchTargets(nodes) {
+    if (typeof MutationObserver === "undefined") return;
+    targetWatcher?.disconnect();
+    clearTimeout(stopWatch);
+    targetWatcher = new MutationObserver((records) => {
+      bumpWatchRevision();
+      for (const record of records) {
+        for (let node = record.target; node; node = node.parentNode) {
+          const version = targetVersions.get(node);
+          if (version !== void 0) targetVersions.set(node, version + 1);
+        }
+      }
+    });
+    for (const el of nodes) {
+      if (!targetVersions.has(el)) targetVersions.set(el, 0);
+      targetWatcher.observe(el, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributeFilter: ["name", "aria-label", "href", "role", "disabled", "type", "data-id"]
+      });
+    }
+    if (!watchCleanup && typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      const events = ["popstate", "hashchange", "focusin", "scroll", "resize"];
+      const onEvent = () => bumpWatchRevision();
+      events.forEach((event) => {
+        const options = event === "scroll" ? { passive: true } : void 0;
+        window.addEventListener(event, onEvent, options);
+      });
+      const doc = typeof document !== "undefined" ? document : null;
+      if (doc && typeof doc.addEventListener === "function") doc.addEventListener("visibilitychange", onEvent);
+      watchCleanup = () => {
+        events.forEach((event) => window.removeEventListener(event, onEvent));
+        if (doc) doc.removeEventListener("visibilitychange", onEvent);
+      };
+    }
+    stopWatch = setTimeout(() => {
+      targetWatcher?.disconnect();
+      targetWatcher = void 0;
+      watchCleanup?.();
+      watchCleanup = void 0;
+    }, 6e4);
+  }
+  function rowContextFor(el) {
+    let node = el.parentElement;
+    let depth = 0;
+    let fallback = null;
+    while (node && depth < 4) {
+      try {
+        const row = node.closest('tr,li,[role="listitem"],[role="row"],article,.result,[data-id]');
+        if (row) {
+          const text2 = normalizeSnapshotText(
+            row.innerText || row.textContent || "",
+            100
+          );
+          if (text2) return text2;
+        }
+        if (!fallback) fallback = node;
+      } catch (e) {
+      }
+      node = node.parentElement;
+      depth += 1;
+    }
+    const text = fallback ? normalizeSnapshotText(fallback.innerText || "", 80) : "";
+    return text || void 0;
+  }
   function describeElement(el, index) {
     const rect = el.getBoundingClientRect();
     const ctl = el;
@@ -1209,6 +1283,9 @@
     );
     return {
       ref: refFor(el),
+      targetRevision: targetVersions.get(el),
+      rowContext: rowContextFor(el),
+      formLabel: ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) ? normalizeSnapshotText(el.labels?.[0]?.textContent || "", 100) || void 0 : void 0,
       index: index + 1,
       tag: el.tagName.toLowerCase(),
       role: el.getAttribute("role") || "",
@@ -1387,6 +1464,7 @@
       const outlineChars = outline2 ? JSON.stringify(outline2).length : 0;
       const ranked = rankSnapshotNodes(nodes, query);
       const windowed = ranked.slice(cursor, cursor + maxElements).map((x) => x.el);
+      if (options.watchTargets) watchTargets(windowed);
       const describedAll = windowed.map((el, index) => describeElement(el, cursor + index));
       let fullText = "";
       if (textMode === "start") fullText = extractPageText();
@@ -1428,6 +1506,8 @@
         ];
       });
       const snapshot = {
+        documentTime: performance.timeOrigin,
+        watchRevision,
         version: 2,
         url: location.href,
         title: document.title || "",
@@ -2726,6 +2806,31 @@
   var outline = cmdOutline;
   var setStyle = cmdSetStyle;
 
+  // lib/shared/browse-target.ts
+  function targetIdentity(documentTime, url, el) {
+    return JSON.stringify([
+      documentTime,
+      url,
+      el.ref,
+      el.tag,
+      el.type,
+      el.role,
+      el.label,
+      el.formLabel,
+      el.name,
+      el.placeholder,
+      el.href,
+      el.selector,
+      el.disabled,
+      el.valuePresent,
+      el.selectedIndex,
+      el.selectedLabel,
+      el.checked,
+      el.expanded,
+      el.targetRevision
+    ]);
+  }
+
   // lib/application/page/settle.ts
   var SETTLE_DEFAULTS = Object.freeze({
     /** 静默窗口：连续这么久没有 DOM 变更就认为稳定 */
@@ -2922,6 +3027,9 @@
       error: "\u76EE\u6807\u5143\u7D20\u5DF2\u4ECE\u9875\u9762\u79FB\u9664\uFF0Cref/selector \u53EF\u80FD\u5DF2\u8FC7\u671F\uFF1B\u8BF7\u91CD\u65B0\u89C2\u5BDF\u9875\u9762\u540E\u91CD\u8BD5\u3002"
     };
   }
+  function currentTarget(el, params) {
+    return !params.browseIdentity || el.isConnected && targetIdentity(performance.timeOrigin, location.href, describeElement(el, 0)) === params.browseIdentity;
+  }
   async function cmdClick(params) {
     const els = findElementsFor(params);
     if (!els.length) return { ok: false, error: targetMissError(params) };
@@ -2933,6 +3041,8 @@
     const ready = await ensureActionable(el);
     const staleAfterWait = staleClickTargetFailure(el);
     if (staleAfterWait) return staleAfterWait;
+    if (!currentTarget(el, params) || params.browseIdentity && !ready)
+      return { ok: false, error: "\u6309\u94AE\u5DF2\u53D8\u5316\u6216\u88AB\u906E\u6321" };
     if (!ready) {
       if (el.disabled || el.getAttribute("aria-disabled") === "true") {
         return { ok: false, error: "\u76EE\u6807\u5143\u7D20\u4E0D\u53EF\u64CD\u4F5C\uFF08\u5DF2\u7981\u7528\uFF09\uFF1A" + tag + " " + describeTargetState(el) };
@@ -3155,6 +3265,9 @@
       params.value !== void 0 && params.value !== null ? params.value : params.text === void 0 || params.text === null ? "" : params.text
     );
     const before = editableValue(el) || "";
+    if (params.fastEmptyOnly && (before || !currentTarget(el, params) || !el.isConnected || firstTarget(params) !== el || !(el.tagName === "TEXTAREA" || el.tagName === "INPUT" && ["text", "email", "search", "tel", "url"].includes(el.type)))) {
+      return { ok: false, error: "\u5FEB\u586B\u76EE\u6807\u5DF2\u53D8\u5316\u6216\u5DF2\u6709\u5185\u5BB9" };
+    }
     const next = params.clearFirst === true ? text : before + text;
     let strategy = "native-value";
     try {
@@ -3251,13 +3364,18 @@
     if (!el) return { ok: false, error: "\u672A\u627E\u5230 select \u5143\u7D20" };
     if (el.tagName !== "SELECT") return { ok: false, error: "\u76EE\u6807\u5143\u7D20\u4E0D\u662F select" };
     if (el.disabled) return { ok: false, error: "select \u5143\u7D20\u4E0D\u53EF\u7528" };
+    if (!currentTarget(el, params)) return { ok: false, error: "\u4E0B\u62C9\u6846\u5DF2\u53D8\u5316" };
     const options = Array.from(el.options || []);
+    if (params.browseIdentity && (el.multiple || options.filter((o) => String(o.textContent || "").trim() === params.label).length !== 1))
+      return { ok: false, error: "\u9700\u8981\u552F\u4E00\u5339\u914D\u7684\u5355\u9009\u9879" };
     let index = -1;
     if (params.index !== void 0 && params.index !== null) index = Number(params.index);
     else if (params.value !== void 0) index = options.findIndex((o) => o.value === String(params.value));
     else if (params.label !== void 0) index = options.findIndex((o) => String(o.textContent || "").trim() === String(params.label).trim());
     if (!Number.isInteger(index) || index < 0 || index >= options.length) return { ok: false, error: "\u672A\u627E\u5230\u5339\u914D\u7684 option" };
     if (options[index].disabled) return { ok: false, error: "\u76EE\u6807 option \u5DF2\u7981\u7528" };
+    if (params.browseIdentity && options[index].closest("optgroup[disabled]"))
+      return { ok: false, error: "\u9009\u9879\u7EC4\u5DF2\u7981\u7528" };
     const before = el.selectedIndex;
     try {
       el.selectedIndex = index;
@@ -4220,10 +4338,13 @@
     maxRetries: 1,
     schemaVersion: "jev.recallflow.v1",
     shadowMode: true,
+    imageInput: false,
     maxAttemptsPerRun: 36,
     maxConsecutiveActions: 12,
     maxRepeatedActionsWithoutProgress: 3,
     maxElementCandidates: 40,
+    /** 快路复用刚拍到的页面快照的新鲜租约（毫秒）；0 表示每次进来都重新观察。 */
+    snapshotLeaseMs: 300,
     minEdgeConfidence: 0.8,
     // Operation fallback thresholds. They only apply when there is no edge
     // candidate (fresh site): the CLICK branch floor and the selected-target floor
@@ -4239,6 +4360,15 @@
     mode: "record",
     shadowMode: true,
     ttlMs: 30 * 60 * 1e3
+  });
+  var TEXT_MODEL_SETTINGS_DEFAULTS = Object.freeze({
+    enabled: true,
+    baseUrl: "",
+    apiKey: "",
+    model: "",
+    requestTimeoutMs: 15e3,
+    maxRetries: 1,
+    maxTokens: 1200
   });
   var AI_SETTINGS_DEFAULTS = {
     apiKey: "",
@@ -4265,6 +4395,9 @@
     // 浏览器级输入层（chrome.debugger/CDP）：可信事件、跨域 iframe、canvas、富文本、
     // 页面世界执行。默认开启；内容脚本合成事件失败时作为降级通道。
     cdpEnabled: true,
+    // 默认浏览器运行时 v2：普通自然语言浏览器任务走统一调度器（本地规则 →
+    // 已验证路径 → 紧凑模型 → 必要时慢模型）。设为 false 回滚到原慢循环。
+    browserRuntimeV2: true,
     // 站点记忆：按域名记住可用的元素选择器与成功动作，减少重复探索。
     siteMemoryEnabled: true,
     // 站点信任：这些 origin 上的写操作不再逐次确认（用户脚本/技能写入等高风险工具仍逐次确认）。
@@ -4288,6 +4421,7 @@
     // 要收紧就在「设置页 → 桥接 Token」和 server 的 RECALLFLOW_BRIDGE_TOKEN 里同时换成长随机串。
     bridgeToken: "recallflow-local-bridge-v1",
     jev: JEV_SETTINGS_DEFAULTS,
+    textModel: TEXT_MODEL_SETTINGS_DEFAULTS,
     traceGraph: TRACE_GRAPH_SETTINGS_DEFAULTS
   };
   function hasChatModelConfig(settings) {
@@ -4343,6 +4477,7 @@
       maxRetries: Number.isFinite(retries) && retries >= 0 ? Math.min(Math.floor(retries), 3) : JEV_SETTINGS_DEFAULTS.maxRetries,
       schemaVersion: stringValue("schemaVersion", JEV_SETTINGS_DEFAULTS.schemaVersion),
       shadowMode: raw.shadowMode !== false,
+      imageInput: raw.imageInput === true,
       maxAttemptsPerRun: boundedInteger("maxAttemptsPerRun", 1, 200),
       maxConsecutiveActions: boundedInteger("maxConsecutiveActions", 1, 50),
       maxRepeatedActionsWithoutProgress: boundedInteger(
@@ -4351,12 +4486,32 @@
         10
       ),
       maxElementCandidates: boundedInteger("maxElementCandidates", 5, 100),
+      snapshotLeaseMs: boundedInteger("snapshotLeaseMs", 0, 2e3),
       minEdgeConfidence,
       minReadConfidence: boundedProbability("minReadConfidence"),
       minActionConfidence: boundedProbability("minActionConfidence"),
       minClickConfidence: boundedProbability("minClickConfidence"),
       minWaitConfidence: boundedProbability("minWaitConfidence"),
       minTargetOperationConfidence: boundedProbability("minTargetOperationConfidence")
+    };
+  }
+  function mergeTextModelSettings(saved) {
+    const raw = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+    const str = (key, fallback) => {
+      const value = raw[key];
+      return typeof value === "string" ? value.trim() : fallback;
+    };
+    const timeout = Number(raw.requestTimeoutMs);
+    const retries = Number(raw.maxRetries);
+    const maxTokens = Number(raw.maxTokens);
+    return {
+      enabled: raw.enabled !== false,
+      baseUrl: str("baseUrl", TEXT_MODEL_SETTINGS_DEFAULTS.baseUrl).replace(/\/+$/, ""),
+      apiKey: str("apiKey", TEXT_MODEL_SETTINGS_DEFAULTS.apiKey),
+      model: str("model", TEXT_MODEL_SETTINGS_DEFAULTS.model),
+      requestTimeoutMs: Number.isFinite(timeout) && timeout >= 1e3 ? Math.min(Math.floor(timeout), 6e4) : TEXT_MODEL_SETTINGS_DEFAULTS.requestTimeoutMs,
+      maxRetries: Number.isFinite(retries) && retries >= 0 ? Math.min(Math.floor(retries), 3) : TEXT_MODEL_SETTINGS_DEFAULTS.maxRetries,
+      maxTokens: Number.isFinite(maxTokens) && maxTokens >= 32 ? Math.min(Math.floor(maxTokens), 8192) : TEXT_MODEL_SETTINGS_DEFAULTS.maxTokens
     };
   }
   function mergeTraceGraphSettings(saved) {
@@ -4378,6 +4533,11 @@
       const incoming = patch.jev && typeof patch.jev === "object" && !Array.isArray(patch.jev) ? patch.jev : {};
       next.jev = mergeJevSettings(Object.assign({}, current, incoming));
     }
+    if (patch && Object.prototype.hasOwnProperty.call(patch, "textModel")) {
+      const current = saved && typeof saved === "object" && saved.textModel && typeof saved.textModel === "object" ? saved.textModel : {};
+      const incoming = patch.textModel && typeof patch.textModel === "object" && !Array.isArray(patch.textModel) ? patch.textModel : {};
+      next.textModel = mergeTextModelSettings(Object.assign({}, current, incoming));
+    }
     if (patch && Object.prototype.hasOwnProperty.call(patch, "traceGraph")) {
       const current = saved && typeof saved === "object" && saved.traceGraph && typeof saved.traceGraph === "object" ? saved.traceGraph : {};
       const incoming = patch.traceGraph && typeof patch.traceGraph === "object" && !Array.isArray(patch.traceGraph) ? patch.traceGraph : {};
@@ -4391,6 +4551,7 @@
     const saved = d[AI_SETTINGS_KEY] || {};
     const merged = Object.assign({}, AI_SETTINGS_DEFAULTS, saved);
     merged.jev = mergeJevSettings(saved.jev);
+    merged.textModel = mergeTextModelSettings(saved.textModel);
     merged.traceGraph = mergeTraceGraphSettings(saved.traceGraph);
     if (Array.isArray(saved.quickPrompts)) {
       merged.quickPrompts = mergeQuickPrompts(saved.quickPrompts);

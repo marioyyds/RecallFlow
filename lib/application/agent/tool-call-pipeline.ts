@@ -6,6 +6,7 @@ import {
 } from './tools.ts';
 import { REPLAYABLE_TOOLS } from './macros.ts';
 import { toolNeedsApproval } from './approval-policy.ts';
+import { generateFieldText } from './text-model.ts';
 import { detectAuthChallenge, authChallengeNotice } from './auth-challenge.ts';
 import { resolveCodeExecutionApproval } from '../../shared/settings.ts';
 import { RUN_STATUS, TOOL_STATUS } from './agent-state.ts';
@@ -139,6 +140,12 @@ export class ToolCallPipeline {
         toolCall.id ||
         'tool-' + iter + '-' + Math.random().toString(36).slice(2, 8)
     );
+    const earlyResults =
+      step &&
+      step.earlyResults &&
+      typeof step.earlyResults.get === 'function'
+        ? step.earlyResults
+        : null;
     const precomputed = await runParallelBatch(step.toolCalls, {
       enabled: state.settings.parallelToolCalls !== false,
       iter,
@@ -149,6 +156,8 @@ export class ToolCallPipeline {
       sessionApprovedTools: state.sessionApprovedTools,
       skipApproval,
       isToolAllowed: (name: string) => this.isToolAllowed(name),
+      isPrecomputed: (index: number, _name: string, _args: Record<string, unknown>) =>
+        Boolean(earlyResults && step.toolCalls[index] && earlyResults.has(step.toolCalls[index].id)),
       shouldExecuteSerially: (name: string, args: Record<string, unknown>) =>
         evaluateXhsPublicationGate(name, args, state.ctx).kind !== 'none',
       budget: state.budget,
@@ -158,6 +167,16 @@ export class ToolCallPipeline {
       trace: state.trace,
       lane,
     });
+    if (earlyResults) {
+      // 流式阶段提前执行过的只读调用：结果按原下标并入 precomputed，后面的
+      // 串行循环照常做审批/校验/结果处理，只是不再执行工具本体。
+      for (let i = 0; i < step.toolCalls.length; i += 1) {
+        const call = step.toolCalls[i];
+        if (call && call.id && earlyResults.has(call.id) && !precomputed.has(i)) {
+          precomputed.set(i, earlyResults.get(call.id));
+        }
+      }
+    }
 
     for (let toolIndex = 0; toolIndex < step.toolCalls.length; toolIndex += 1) {
       const toolCall = step.toolCalls[toolIndex];
@@ -190,9 +209,24 @@ export class ToolCallPipeline {
         status: TOOL_STATUS.PENDING,
       };
       let result: any;
+      // 该调用结果里若带页面快照，这个时间戳表示快照**实际产生**的时刻（预执行为完成时刻），
+      // 不是结果被写进 messages/ctx 的时刻——后者在流式提前执行场景下可能晚好几秒。
+      let snapshotCapturedAt = 0;
       let authBeforeUrl = state.ctx.pageUrl;
       const traceBeforeSnapshot = state.ctx.lastSnapshot;
-      const validation = validateToolCall(toolCall.name, toolCall.args || {});
+      // type_text 的 generate 模式允许省略 value（按空串先过 schema 校验），
+      // 真正的 value 会在后面的文本模型生成阶段填上。
+      const rawArgs = toolCall.args || {};
+      const validationArgs =
+        toolCall.name === 'type_text' &&
+        rawArgs &&
+        typeof (rawArgs as Record<string, unknown>).generate === 'string' &&
+        String((rawArgs as Record<string, unknown>).generate).trim() &&
+        ((rawArgs as Record<string, unknown>).value === undefined ||
+          (rawArgs as Record<string, unknown>).value === null)
+          ? { ...rawArgs, value: '' }
+          : rawArgs;
+      const validation = validateToolCall(toolCall.name, validationArgs);
       if (!validation.ok) {
         result = { ok: false, result: validation.error };
         toolState.status = TOOL_STATUS.FAILED;
@@ -241,6 +275,51 @@ export class ToolCallPipeline {
           content: blocked,
         });
         continue;
+      }
+
+      // 独立小文本模型通道：仅在 type_text + generate 指令时介入。生成值后
+      // 恢复成普通 type_text（value=生成文本），后面的审批/写入/回读验证不变；
+      // 未启用、失败或空输出时只返回可操作的失败结果，绝不继续写空值。
+      if (
+        !result &&
+        toolCall.name === 'type_text' &&
+        toolCall.args &&
+        typeof toolCall.args.generate === 'string' &&
+        toolCall.args.generate.trim()
+      ) {
+        const generated = await generateFieldText({
+          settings: state.settings,
+          spec: toolCall.args.generate,
+          args: toolCall.args,
+          instruction: state.detected?.sourceText || state.instruction || '',
+          pageTitle: state.ctx?.pageTitle,
+          pageUrl: state.ctx?.pageUrl,
+          signal: this.signal,
+        });
+        state.trace({
+          phase: 'text-model',
+          iter,
+          ok: generated.ok,
+          ms: generated.ms,
+          model: generated.model || '',
+          length: generated.text ? generated.text.length : 0,
+        });
+        if (generated.ok) {
+          const nextArgs = { ...toolCall.args, value: generated.text };
+          delete nextArgs.generate;
+          toolCall.args = nextArgs;
+        } else {
+          result = { ok: false, result: generated.error };
+          toolState.status = TOOL_STATUS.FAILED;
+          state.emit({
+            type: 'tool-result',
+            callId,
+            name: toolCall.name,
+            status: 'failed',
+            result: result.result,
+            lane,
+          });
+        }
       }
 
       let approvalSettings = state.settings;
@@ -338,6 +417,7 @@ export class ToolCallPipeline {
           result = precomputedResult.res;
           toolMs = precomputedResult.ms;
           authBeforeUrl = precomputedResult.beforeUrl || state.ctx.pageUrl;
+          snapshotCapturedAt = Number(precomputedResult.completedAt) || Date.now();
         } else {
           toolState.status = TOOL_STATUS.RUNNING;
           state.emitState(RUN_STATUS.EXECUTING, {
@@ -355,6 +435,8 @@ export class ToolCallPipeline {
           });
           const startedAt = Date.now();
           authBeforeUrl = state.ctx.pageUrl;
+          // 可能改页面的工具：即使它没有返回新快照，也让之前的快照租约作废。
+          if (metadata.readOnly !== true) state.ctx.lastMutationAt = startedAt;
           try {
             result = await withTimeout(
               () => executeAnyTool(toolCall.name, toolCall.args, state.ctx),
@@ -369,6 +451,7 @@ export class ToolCallPipeline {
             };
           }
           toolMs = Date.now() - startedAt;
+          snapshotCapturedAt = Date.now();
         }
         toolState.status =
           result.ok === false ? TOOL_STATUS.FAILED : TOOL_STATUS.SUCCEEDED;
@@ -439,8 +522,10 @@ export class ToolCallPipeline {
       }
       this.sanitizeResult(toolCall.name, result);
       this.emitScreenshot(result);
-      if (result.pageSnapshot) state.ctx.lastSnapshot = result.pageSnapshot;
-      else if (result.snapshot) state.ctx.lastSnapshot = result.snapshot;
+      if (result.pageSnapshot || result.snapshot) {
+        state.ctx.lastSnapshot = result.pageSnapshot || result.snapshot;
+        state.ctx.lastSnapshotAt = snapshotCapturedAt || Date.now();
+      }
       state.ctx.lastEvidence = evidenceAfter(
         state.ctx.lastEvidence,
         toolCall,
@@ -477,6 +562,7 @@ export class ToolCallPipeline {
           if (observedSnapshot) {
             traceAfterSnapshot = observedSnapshot;
             state.ctx.lastSnapshot = observedSnapshot;
+            state.ctx.lastSnapshotAt = Date.now();
           }
           state.trace({
             phase: 'tracegraph-observe',
@@ -487,6 +573,7 @@ export class ToolCallPipeline {
         recordTraceStep(state.ctx, toolCall.name, toolCall.args, result, {
           beforeSnapshot: traceBeforeSnapshot,
           afterSnapshot: traceAfterSnapshot,
+          browsePurpose: step.browsePurpose,
           lane,
         });
         // JEV 的“最近动作”记忆：两个 lane 都记，只存标签与结果，不存输入值。
@@ -615,7 +702,7 @@ export class ToolCallPipeline {
     );
   }
 
-  private isToolAllowed(name: string): boolean {
+  isToolAllowed(name: string): boolean {
     const state = this.state;
     const effectiveIntent =
       state.intent === INTENTS.CHAT && state.promotedToResearch

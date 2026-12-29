@@ -17,10 +17,13 @@ var JEV_SETTINGS_DEFAULTS = Object.freeze({
   maxRetries: 1,
   schemaVersion: "jev.recallflow.v1",
   shadowMode: true,
+  imageInput: false,
   maxAttemptsPerRun: 36,
   maxConsecutiveActions: 12,
   maxRepeatedActionsWithoutProgress: 3,
   maxElementCandidates: 40,
+  /** 快路复用刚拍到的页面快照的新鲜租约（毫秒）；0 表示每次进来都重新观察。 */
+  snapshotLeaseMs: 300,
   minEdgeConfidence: 0.8,
   // Operation fallback thresholds. They only apply when there is no edge
   // candidate (fresh site): the CLICK branch floor and the selected-target floor
@@ -36,6 +39,15 @@ var TRACE_GRAPH_SETTINGS_DEFAULTS = Object.freeze({
   mode: "record",
   shadowMode: true,
   ttlMs: 30 * 60 * 1e3
+});
+var TEXT_MODEL_SETTINGS_DEFAULTS = Object.freeze({
+  enabled: true,
+  baseUrl: "",
+  apiKey: "",
+  model: "",
+  requestTimeoutMs: 15e3,
+  maxRetries: 1,
+  maxTokens: 1200
 });
 var AI_SETTINGS_DEFAULTS = {
   apiKey: "",
@@ -62,6 +74,9 @@ var AI_SETTINGS_DEFAULTS = {
   // 浏览器级输入层（chrome.debugger/CDP）：可信事件、跨域 iframe、canvas、富文本、
   // 页面世界执行。默认开启；内容脚本合成事件失败时作为降级通道。
   cdpEnabled: true,
+  // 默认浏览器运行时 v2：普通自然语言浏览器任务走统一调度器（本地规则 →
+  // 已验证路径 → 紧凑模型 → 必要时慢模型）。设为 false 回滚到原慢循环。
+  browserRuntimeV2: true,
   // 站点记忆：按域名记住可用的元素选择器与成功动作，减少重复探索。
   siteMemoryEnabled: true,
   // 站点信任：这些 origin 上的写操作不再逐次确认（用户脚本/技能写入等高风险工具仍逐次确认）。
@@ -85,6 +100,7 @@ var AI_SETTINGS_DEFAULTS = {
   // 要收紧就在「设置页 → 桥接 Token」和 server 的 RECALLFLOW_BRIDGE_TOKEN 里同时换成长随机串。
   bridgeToken: "recallflow-local-bridge-v1",
   jev: JEV_SETTINGS_DEFAULTS,
+  textModel: TEXT_MODEL_SETTINGS_DEFAULTS,
   traceGraph: TRACE_GRAPH_SETTINGS_DEFAULTS
 };
 function mergeQuickPrompts(saved, defaults = AI_SETTINGS_DEFAULTS.quickPrompts, limit = QUICK_PROMPT_LIMIT) {
@@ -132,6 +148,7 @@ function mergeJevSettings(saved) {
     maxRetries: Number.isFinite(retries) && retries >= 0 ? Math.min(Math.floor(retries), 3) : JEV_SETTINGS_DEFAULTS.maxRetries,
     schemaVersion: stringValue("schemaVersion", JEV_SETTINGS_DEFAULTS.schemaVersion),
     shadowMode: raw.shadowMode !== false,
+    imageInput: raw.imageInput === true,
     maxAttemptsPerRun: boundedInteger("maxAttemptsPerRun", 1, 200),
     maxConsecutiveActions: boundedInteger("maxConsecutiveActions", 1, 50),
     maxRepeatedActionsWithoutProgress: boundedInteger(
@@ -140,12 +157,32 @@ function mergeJevSettings(saved) {
       10
     ),
     maxElementCandidates: boundedInteger("maxElementCandidates", 5, 100),
+    snapshotLeaseMs: boundedInteger("snapshotLeaseMs", 0, 2e3),
     minEdgeConfidence,
     minReadConfidence: boundedProbability("minReadConfidence"),
     minActionConfidence: boundedProbability("minActionConfidence"),
     minClickConfidence: boundedProbability("minClickConfidence"),
     minWaitConfidence: boundedProbability("minWaitConfidence"),
     minTargetOperationConfidence: boundedProbability("minTargetOperationConfidence")
+  };
+}
+function mergeTextModelSettings(saved) {
+  const raw = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+  const str = (key, fallback) => {
+    const value = raw[key];
+    return typeof value === "string" ? value.trim() : fallback;
+  };
+  const timeout = Number(raw.requestTimeoutMs);
+  const retries = Number(raw.maxRetries);
+  const maxTokens = Number(raw.maxTokens);
+  return {
+    enabled: raw.enabled !== false,
+    baseUrl: str("baseUrl", TEXT_MODEL_SETTINGS_DEFAULTS.baseUrl).replace(/\/+$/, ""),
+    apiKey: str("apiKey", TEXT_MODEL_SETTINGS_DEFAULTS.apiKey),
+    model: str("model", TEXT_MODEL_SETTINGS_DEFAULTS.model),
+    requestTimeoutMs: Number.isFinite(timeout) && timeout >= 1e3 ? Math.min(Math.floor(timeout), 6e4) : TEXT_MODEL_SETTINGS_DEFAULTS.requestTimeoutMs,
+    maxRetries: Number.isFinite(retries) && retries >= 0 ? Math.min(Math.floor(retries), 3) : TEXT_MODEL_SETTINGS_DEFAULTS.maxRetries,
+    maxTokens: Number.isFinite(maxTokens) && maxTokens >= 32 ? Math.min(Math.floor(maxTokens), 8192) : TEXT_MODEL_SETTINGS_DEFAULTS.maxTokens
   };
 }
 function mergeTraceGraphSettings(saved) {
@@ -168,6 +205,7 @@ async function getAISettings() {
   const saved = d[AI_SETTINGS_KEY] || {};
   const merged = Object.assign({}, AI_SETTINGS_DEFAULTS, saved);
   merged.jev = mergeJevSettings(saved.jev);
+  merged.textModel = mergeTextModelSettings(saved.textModel);
   merged.traceGraph = mergeTraceGraphSettings(saved.traceGraph);
   if (Array.isArray(saved.quickPrompts)) {
     merged.quickPrompts = mergeQuickPrompts(saved.quickPrompts);
@@ -3300,11 +3338,12 @@ var TOOL_SCHEMAS = [
     type: "function",
     function: {
       name: "type_text",
-      description: "\u5411\u5F53\u524D\u7F51\u9875\u7684 input\u3001textarea \u6216 contenteditable \u5143\u7D20\u8F93\u5165\u6587\u672C\u3002\u4F18\u5148\u4F7F\u7528 DOM \u5FEB\u7167\u4E2D\u7684 ref\uFF1B\u9ED8\u8BA4\u8FFD\u52A0\u6587\u672C\uFF0CclearFirst=true \u65F6\u5148\u6E05\u7A7A\u3002**value \u662F\u8981\u8F93\u5165\u7684\u6587\u672C\uFF0Ctext \u662F\u7528\u4E8E\u5B9A\u4F4D\u5143\u7D20\u7684\u6587\u672C\u7247\u6BB5\uFF08find by text\uFF09\uFF0C\u4E24\u8005\u8BED\u4E49\u4E0D\u540C\uFF0C\u4E0D\u8981\u6DF7\u7528\u3002** \u8F93\u5165\u540E\u56DE\u8BFB\uFF1B\u5BCC\u6587\u672C/\u591A\u884C\u81EA\u52A8\u964D\u7EA7\uFF1B\u4E0D\u4E00\u81F4\u65F6 ok:false\uFF08partial:true\uFF09\uFF0C\u4E0D\u8981\u5047\u8BBE\u5DF2\u5199\u5165\u3002",
+      description: "\u5411\u5F53\u524D\u7F51\u9875\u7684 input\u3001textarea \u6216 contenteditable \u5143\u7D20\u8F93\u5165\u6587\u672C\u3002\u4F18\u5148\u4F7F\u7528 DOM \u5FEB\u7167\u4E2D\u7684 ref\uFF1B\u9ED8\u8BA4\u8FFD\u52A0\u6587\u672C\uFF0CclearFirst=true \u65F6\u5148\u6E05\u7A7A\u3002**value \u662F\u8981\u8F93\u5165\u7684\u6587\u672C\uFF0Ctext \u662F\u7528\u4E8E\u5B9A\u4F4D\u5143\u7D20\u7684\u6587\u672C\u7247\u6BB5\uFF08find by text\uFF09\uFF0C\u4E24\u8005\u8BED\u4E49\u4E0D\u540C\uFF0C\u4E0D\u8981\u6DF7\u7528\u3002** \u8F93\u5165\u540E\u56DE\u8BFB\uFF1B\u5BCC\u6587\u672C/\u591A\u884C\u81EA\u52A8\u964D\u7EA7\uFF1B\u4E0D\u4E00\u81F4\u65F6 ok:false\uFF08partial:true\uFF09\uFF0C\u4E0D\u8981\u5047\u8BBE\u5DF2\u5199\u5165\u3002\u9700\u8981\u64B0\u5199\u5B57\u6BB5\u5185\u5BB9\u4E14\u8BBE\u7F6E\u91CC\u5DF2\u542F\u7528\u300C\u6587\u672C\u751F\u6210\u6A21\u578B\u300D\u65F6\uFF0C\u53EF\u4EE4 value \u4F20\u7A7A\u5B57\u7B26\u4E32\u5360\u4F4D\u3001\u7528 generate \u5199\u6E05\u751F\u6210\u8981\u6C42\uFF08\u7531\u72EC\u7ACB\u5C0F\u6587\u672C\u6A21\u578B\u751F\u6210 value \u540E\u518D\u6267\u884C\u672C\u5DE5\u5177\uFF0C\u4ECD\u8D70\u5BA1\u6279\u4E0E\u56DE\u8BFB\uFF09\uFF1B\u672A\u542F\u7528\u65F6\u76F4\u63A5\u628A\u8981\u5199\u5165\u7684\u6587\u672C\u653E\u8FDB value\uFF0C\u4E0D\u8981\u4F7F\u7528 generate\u3002",
       parameters: {
         type: "object",
         properties: {
-          value: { type: "string", description: "\u8981\u8F93\u5165\u7684\u6587\u672C\u5185\u5BB9\uFF08\u8D1F\u8F7D\uFF09\u3002\u4F20\u7A7A\u5B57\u7B26\u4E32\u8868\u793A\u53EA\u6E05\u7A7A\u3001\u4E0D\u8F93\u5165\u65B0\u5185\u5BB9\uFF08\u9700\u914D\u5408 clearFirst=true\uFF09\u3002" },
+          value: { type: "string", description: "\u8981\u8F93\u5165\u7684\u6587\u672C\u5185\u5BB9\uFF08\u8D1F\u8F7D\uFF09\u3002\u4F20\u7A7A\u5B57\u7B26\u4E32\u8868\u793A\u53EA\u6E05\u7A7A\u3001\u4E0D\u8F93\u5165\u65B0\u5185\u5BB9\uFF08\u9700\u914D\u5408 clearFirst=true\uFF09\uFF1B\u4F7F\u7528 generate \u65F6\u4F20\u7A7A\u5B57\u7B26\u4E32\u4F5C\u5360\u4F4D\u3002" },
+          generate: { type: "string", description: "\u53EF\u9009\uFF1A\u9700\u8981\u6839\u636E\u7528\u6237\u4EFB\u52A1\u64B0\u5199/\u751F\u6210\u5B57\u6BB5\u6587\u672C\u65F6\uFF0C\u5199\u6E05\u751F\u6210\u8981\u6C42\uFF08\u5982\u8BED\u8A00\u3001\u957F\u5EA6\u3001\u98CE\u683C\uFF09\u3002\u4EC5\u5728\u8BBE\u7F6E\u542F\u7528\u300C\u6587\u672C\u751F\u6210\u6A21\u578B\u300D\u65F6\u6709\u6548\uFF1B\u7CFB\u7EDF\u5148\u751F\u6210 value \u518D\u6267\u884C type_text\u3002\u672A\u542F\u7528\u65F6\u8BF7\u76F4\u63A5\u63D0\u4F9B value\uFF0C\u4E0D\u8981\u4F20\u672C\u5B57\u6BB5\u3002" },
           ref: { type: "string", description: "\u5FEB\u7167\u4E2D\u7684\u5143\u7D20\u5F15\u7528\uFF08\u5982 rf-3\uFF09\uFF0C\u4F18\u5148\u7EA7\u6700\u9AD8" },
           selector: { type: "string", description: "CSS \u9009\u62E9\u5668\uFF0C\u7A7F\u900F\u5F00\u653E shadow root" },
           text: { type: "string", description: "\u6309\u6587\u672C\u7247\u6BB5\u5B9A\u4F4D\u76EE\u6807\u5143\u7D20\uFF08\u4E0D\u662F\u8F93\u5165\u5185\u5BB9\uFF09" },
@@ -5333,6 +5372,7 @@ async function typeText(deps, args) {
     res = { ok: false, result: "\u8F93\u5165\u6587\u672C\u5931\u8D25\uFF1A" + e.message };
   }
   if (res && res.ok !== false && res.matchesIntent !== false && res.partial !== true) return res;
+  if (args.fastEmptyOnly) return { ...res, ok: false };
   const typeFrame = deps.frameIdFromArgs(args);
   if (!deps.cdpAllowed(deps.ctx)) return res;
   const target = await deps.resolveTarget(deps.ctx.tabId, args);
@@ -5768,6 +5808,7 @@ async function handleFetchTool(name, args, deps) {
 async function clickElement(deps, args) {
   const ctx = deps.ctx;
   const contentRes = await deps.executePageTool(ctx.tabId, "click", args, ctx);
+  if (args.browseIdentity) return contentRes || { ok: false, result: "\u70B9\u51FB\u672A\u786E\u8BA4" };
   const target = await deps.resolveTarget(ctx.tabId, args);
   if (target && contentRes && contentRes.ok !== false) deps.rememberTarget(ctx, target);
   const clickFrame = deps.frameIdFromArgs(args);
@@ -8830,8 +8871,15 @@ async function load() {
   $("api-key").value = s.apiKey;
   $("model").value = s.model;
   $("base-url").value = s.baseUrl;
+  $("textmodel-enabled").checked = s.textModel?.enabled !== false;
+  $("textmodel-base-url").value = s.textModel?.baseUrl || "";
+  $("textmodel-api-key").value = s.textModel?.apiKey || "";
+  $("textmodel-model").value = s.textModel?.model || "";
+  $("textmodel-timeout").value = String(s.textModel?.requestTimeoutMs ?? 15e3);
+  $("textmodel-max-tokens").value = String(s.textModel?.maxTokens ?? 1200);
   $("jev-enabled").checked = s.jev.enabled;
   $("jev-shadow-mode").checked = s.jev.shadowMode;
+  $("jev-image-input").checked = s.jev.imageInput === true;
   $("jev-base-url").value = s.jev.baseUrl;
   $("jev-api-key").value = s.jev.apiKey;
   $("jev-model").value = s.jev.model;
@@ -8841,6 +8889,7 @@ async function load() {
   $("jev-max-actions").value = String(s.jev.maxConsecutiveActions);
   $("jev-max-repeated").value = String(s.jev.maxRepeatedActionsWithoutProgress);
   $("jev-max-candidates").value = String(s.jev.maxElementCandidates);
+  $("jev-snapshot-lease").value = String(s.jev.snapshotLeaseMs);
   $("jev-min-edge-confidence").value = String(s.jev.minEdgeConfidence);
   $("jev-min-target-operation-confidence").value = String(s.jev.minTargetOperationConfidence);
   $("jev-min-click-confidence").value = String(s.jev.minClickConfidence);
@@ -8857,6 +8906,7 @@ async function load() {
   $("page-context").checked = s.pageContext !== false;
   $("cdp-enabled").checked = s.cdpEnabled !== false;
   $("site-memory").checked = s.siteMemoryEnabled !== false;
+  $("browser-runtime-v2").checked = s.browserRuntimeV2 !== false;
   $("verifier-enabled").checked = s.verifierEnabled !== false;
   $("trusted-sites").value = (s.trustedSites || []).join("\n");
   $("tool-approval").checked = s.toolApproval !== false;
@@ -9433,9 +9483,18 @@ function collectSettings() {
     apiKey: $("api-key").value.trim(),
     model: $("model").value.trim() || AI_SETTINGS_DEFAULTS.model,
     baseUrl: $("base-url").value.trim().replace(/\/+$/, "") || AI_SETTINGS_DEFAULTS.baseUrl,
+    textModel: mergeTextModelSettings({
+      enabled: $("textmodel-enabled").checked,
+      baseUrl: $("textmodel-base-url").value,
+      apiKey: $("textmodel-api-key").value,
+      model: $("textmodel-model").value,
+      requestTimeoutMs: $("textmodel-timeout").value,
+      maxTokens: $("textmodel-max-tokens").value
+    }),
     jev: mergeJevSettings({
       enabled: $("jev-enabled").checked,
       shadowMode: $("jev-shadow-mode").checked,
+      imageInput: $("jev-image-input").checked,
       baseUrl: $("jev-base-url").value,
       apiKey: $("jev-api-key").value,
       model: $("jev-model").value,
@@ -9445,6 +9504,7 @@ function collectSettings() {
       maxConsecutiveActions: $("jev-max-actions").value,
       maxRepeatedActionsWithoutProgress: $("jev-max-repeated").value,
       maxElementCandidates: $("jev-max-candidates").value,
+      snapshotLeaseMs: $("jev-snapshot-lease").value,
       minEdgeConfidence: $("jev-min-edge-confidence").value,
       minTargetOperationConfidence: $("jev-min-target-operation-confidence").value,
       minClickConfidence: $("jev-min-click-confidence").value,
@@ -9460,6 +9520,7 @@ function collectSettings() {
     pageContext: $("page-context").checked,
     cdpEnabled: $("cdp-enabled").checked,
     siteMemoryEnabled: $("site-memory").checked,
+    browserRuntimeV2: $("browser-runtime-v2").checked,
     verifierEnabled: $("verifier-enabled").checked,
     trustedSites: $("trusted-sites").value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean),
     toolApproval: $("tool-approval").checked,
@@ -9601,6 +9662,7 @@ $("test-jev").addEventListener("click", async () => {
     maxConsecutiveActions: $("jev-max-actions").value,
     maxRepeatedActionsWithoutProgress: $("jev-max-repeated").value,
     maxElementCandidates: $("jev-max-candidates").value,
+    snapshotLeaseMs: $("jev-snapshot-lease").value,
     minEdgeConfidence: $("jev-min-edge-confidence").value,
     minTargetOperationConfidence: $("jev-min-target-operation-confidence").value,
     minClickConfidence: $("jev-min-click-confidence").value,

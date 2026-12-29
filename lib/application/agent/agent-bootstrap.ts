@@ -31,6 +31,7 @@ import {
 } from './target-manager.ts';
 import { restoreJevLoopState } from './jev-loop-state.ts';
 import { describePlanStep } from './plan-contract.ts';
+import { resolveTextModelConfig } from './text-model.ts';
 
 function buildInitialMessages(
   instruction: string,
@@ -353,6 +354,12 @@ export async function prepareAgentRun(options: {
         '\n\n【本站点已保存的宏】用户要求执行这些流程时，优先用 run_macro("名称") 一键回放，不要重新逐步操作：\n' +
         macros.map((m) => '- ' + m.name + (m.description ? '：' + m.description : '') + '（' + m.steps.length + ' 步）').join('\n');
     }
+  }
+  if (resolveTextModelConfig(settings)) {
+    promptExtras +=
+      '\n\n【文本生成模型已启用】需要撰写/生成字段内容（而非逐字给出的值）时，可以调用 type_text：' +
+      '把 value 传空字符串占位，并在 generate 中写清生成要求（语言、长度、风格）；系统会先用独立文本模型生成内容再写入。' +
+      '用户指令或计划里已经明确给出的值仍直接放进 value。生成的内容还要经过原审批与回读验证，不要假设已经写入。';
   }
   const systemPrompt = basePrompt;
   const taskSystemPrompt =

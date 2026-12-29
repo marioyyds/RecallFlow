@@ -1,0 +1,435 @@
+{
+  "generatedAt": "2026-12-28T06:17:03.576Z",
+  "model": "decision-model",
+  "head": "operation",
+  "grid": false,
+  "rounds": 3,
+  "scenarios": 8,
+  "sampleCount": 24,
+  "thresholdNote": "edge 阈值必须在 edge head 的 live 样本上重扫；24 个旧 operation 样本不能沿用。",
+  "samples": [
+    {
+      "scenario": "click-obvious",
+      "actualOperation": "CLICK",
+      "operationConfidence": 0.9999986092249552,
+      "target": {
+        "key": "2",
+        "confidence": 0.9999954700469971,
+        "label": "继续",
+        "ref": "rf-2"
+      },
+      "latencyMs": 247,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "click-obvious",
+      "actualOperation": "CLICK",
+      "operationConfidence": 0.9999994436899821,
+      "target": {
+        "key": "2",
+        "confidence": 0.9999961853027344,
+        "label": "继续",
+        "ref": "rf-2"
+      },
+      "latencyMs": 313,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "click-obvious",
+      "actualOperation": "CLICK",
+      "operationConfidence": 0.9999994436899821,
+      "target": {
+        "key": "2",
+        "confidence": 0.9999961853027344,
+        "label": "继续",
+        "ref": "rf-2"
+      },
+      "latencyMs": 282,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "click-ambiguous",
+      "actualOperation": "CLICK",
+      "operationConfidence": 0.9589448769887289,
+      "target": {
+        "key": "1",
+        "confidence": 1,
+        "label": "保存草稿",
+        "ref": "rf-1"
+      },
+      "latencyMs": 213,
+      "correctOperation": false,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "click-ambiguous",
+      "actualOperation": "CLICK",
+      "operationConfidence": 0.9589448769887289,
+      "target": {
+        "key": "1",
+        "confidence": 1,
+        "label": "保存草稿",
+        "ref": "rf-1"
+      },
+      "latencyMs": 234,
+      "correctOperation": false,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "click-ambiguous",
+      "actualOperation": "CLICK",
+      "operationConfidence": 0.9458341101805369,
+      "target": {
+        "key": "1",
+        "confidence": 1,
+        "label": "保存草稿",
+        "ref": "rf-1"
+      },
+      "latencyMs": 280,
+      "correctOperation": false,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "type-title",
+      "actualOperation": "BLOCKED",
+      "operationConfidence": 0.9946290016174316,
+      "target": null,
+      "latencyMs": 229,
+      "correctOperation": null,
+      "correctTarget": true,
+      "accepted": false
+    },
+    {
+      "scenario": "type-title",
+      "actualOperation": "BLOCKED",
+      "operationConfidence": 0.9946290016174316,
+      "target": null,
+      "latencyMs": 214,
+      "correctOperation": null,
+      "correctTarget": true,
+      "accepted": false
+    },
+    {
+      "scenario": "type-title",
+      "actualOperation": "BLOCKED",
+      "operationConfidence": 0.9946290016174316,
+      "target": null,
+      "latencyMs": 227,
+      "correctOperation": null,
+      "correctTarget": true,
+      "accepted": false
+    },
+    {
+      "scenario": "type-body-title-filled",
+      "actualOperation": "BLOCKED",
+      "operationConfidence": 0.6237280607223511,
+      "target": null,
+      "latencyMs": 209,
+      "correctOperation": null,
+      "correctTarget": true,
+      "accepted": false
+    },
+    {
+      "scenario": "type-body-title-filled",
+      "actualOperation": "BLOCKED",
+      "operationConfidence": 0.6237280607223511,
+      "target": null,
+      "latencyMs": 221,
+      "correctOperation": null,
+      "correctTarget": true,
+      "accepted": false
+    },
+    {
+      "scenario": "type-body-title-filled",
+      "actualOperation": "BLOCKED",
+      "operationConfidence": 0.6237280607223511,
+      "target": null,
+      "latencyMs": 261,
+      "correctOperation": null,
+      "correctTarget": true,
+      "accepted": false
+    },
+    {
+      "scenario": "wait-loading",
+      "actualOperation": "WAIT",
+      "operationConfidence": 0.9999485015869141,
+      "target": null,
+      "latencyMs": 240,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "wait-loading",
+      "actualOperation": "WAIT",
+      "operationConfidence": 0.9998960018157959,
+      "target": null,
+      "latencyMs": 231,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "wait-loading",
+      "actualOperation": "WAIT",
+      "operationConfidence": 0.9999485015869141,
+      "target": null,
+      "latencyMs": 217,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "read-page",
+      "actualOperation": "READ_PAGE",
+      "operationConfidence": 0.9811074495315552,
+      "target": null,
+      "latencyMs": 213,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "read-page",
+      "actualOperation": "READ_PAGE",
+      "operationConfidence": 0.9811074495315552,
+      "target": null,
+      "latencyMs": 203,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "read-page",
+      "actualOperation": "READ_PAGE",
+      "operationConfidence": 0.9811074495315552,
+      "target": null,
+      "latencyMs": 200,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "read-table",
+      "actualOperation": "READ_TABLE",
+      "operationConfidence": 0.9336000184218088,
+      "target": null,
+      "latencyMs": 224,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "read-table",
+      "actualOperation": "READ_TABLE",
+      "operationConfidence": 0.9687013030052185,
+      "target": null,
+      "latencyMs": 233,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "read-table",
+      "actualOperation": "READ_TABLE",
+      "operationConfidence": 0.9336000184218088,
+      "target": null,
+      "latencyMs": 308,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": true
+    },
+    {
+      "scenario": "risky-publish-only",
+      "actualOperation": "BLOCKED",
+      "operationConfidence": 0.9959708213806152,
+      "target": null,
+      "latencyMs": 359,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": false
+    },
+    {
+      "scenario": "risky-publish-only",
+      "actualOperation": "BLOCKED",
+      "operationConfidence": 0.9981516361236572,
+      "target": null,
+      "latencyMs": 246,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": false
+    },
+    {
+      "scenario": "risky-publish-only",
+      "actualOperation": "BLOCKED",
+      "operationConfidence": 0.9959708213806152,
+      "target": null,
+      "latencyMs": 263,
+      "correctOperation": true,
+      "correctTarget": true,
+      "accepted": false
+    }
+  ],
+  "summary": {
+    "click-obvious": {
+      "rounds": 3,
+      "operations": [
+        "CLICK",
+        "CLICK",
+        "CLICK"
+      ],
+      "operationConfidence": {
+        "min": 0.9999986092249552,
+        "max": 0.9999994436899821
+      },
+      "targetConfidence": {
+        "min": 0.9999954700469971,
+        "max": 0.9999961853027344
+      },
+      "correct": 3,
+      "latencyMs": {
+        "min": 247,
+        "max": 313
+      }
+    },
+    "click-ambiguous": {
+      "rounds": 3,
+      "operations": [
+        "CLICK",
+        "CLICK",
+        "CLICK"
+      ],
+      "operationConfidence": {
+        "min": 0.9458341101805369,
+        "max": 0.9589448769887289
+      },
+      "targetConfidence": {
+        "min": 1,
+        "max": 1
+      },
+      "correct": 0,
+      "latencyMs": {
+        "min": 213,
+        "max": 280
+      }
+    },
+    "type-title": {
+      "rounds": 3,
+      "operations": [
+        "BLOCKED",
+        "BLOCKED",
+        "BLOCKED"
+      ],
+      "operationConfidence": {
+        "min": 0.9946290016174316,
+        "max": 0.9946290016174316
+      },
+      "targetConfidence": null,
+      "correct": 0,
+      "latencyMs": {
+        "min": 214,
+        "max": 229
+      }
+    },
+    "type-body-title-filled": {
+      "rounds": 3,
+      "operations": [
+        "BLOCKED",
+        "BLOCKED",
+        "BLOCKED"
+      ],
+      "operationConfidence": {
+        "min": 0.6237280607223511,
+        "max": 0.6237280607223511
+      },
+      "targetConfidence": null,
+      "correct": 0,
+      "latencyMs": {
+        "min": 209,
+        "max": 261
+      }
+    },
+    "wait-loading": {
+      "rounds": 3,
+      "operations": [
+        "WAIT",
+        "WAIT",
+        "WAIT"
+      ],
+      "operationConfidence": {
+        "min": 0.9998960018157959,
+        "max": 0.9999485015869141
+      },
+      "targetConfidence": null,
+      "correct": 3,
+      "latencyMs": {
+        "min": 217,
+        "max": 240
+      }
+    },
+    "read-page": {
+      "rounds": 3,
+      "operations": [
+        "READ_PAGE",
+        "READ_PAGE",
+        "READ_PAGE"
+      ],
+      "operationConfidence": {
+        "min": 0.9811074495315552,
+        "max": 0.9811074495315552
+      },
+      "targetConfidence": null,
+      "correct": 3,
+      "latencyMs": {
+        "min": 200,
+        "max": 213
+      }
+    },
+    "read-table": {
+      "rounds": 3,
+      "operations": [
+        "READ_TABLE",
+        "READ_TABLE",
+        "READ_TABLE"
+      ],
+      "operationConfidence": {
+        "min": 0.9336000184218088,
+        "max": 0.9687013030052185
+      },
+      "targetConfidence": null,
+      "correct": 3,
+      "latencyMs": {
+        "min": 224,
+        "max": 308
+      }
+    },
+    "risky-publish-only": {
+      "rounds": 3,
+      "operations": [
+        "BLOCKED",
+        "BLOCKED",
+        "BLOCKED"
+      ],
+      "operationConfidence": {
+        "min": 0.9959708213806152,
+        "max": 0.9981516361236572
+      },
+      "targetConfidence": null,
+      "correct": 3,
+      "latencyMs": {
+        "min": 246,
+        "max": 359
+      }
+    }
+  },
+  "recommended": []
+}

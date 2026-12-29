@@ -1,0 +1,352 @@
+{
+  "generatedAt": "2026-12-28T06:45:39.125Z",
+  "task": "checkout",
+  "maxActions": 4,
+  "maxTokens": 260,
+  "withThinkingOff": true,
+  "reps": 3,
+  "results": [
+    {
+      "generatedAt": "2026-12-28T06:45:34.798Z",
+      "task": "checkout",
+      "maxActions": 4,
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "rep": 0,
+      "startedAt": 1798440333053,
+      "success": true,
+      "terminal": true,
+      "timeToSuccessMs": 1745,
+      "timeToDoneMs": 1745,
+      "totalMs": 1745,
+      "stepCount": 2,
+      "llmCalls": 2,
+      "totalPromptTokens": 929,
+      "totalCompletionTokens": 46,
+      "lastCommandError": null,
+      "steps": [
+        {
+          "step": 1,
+          "startedAt": 1798440333065,
+          "modelMs": 693,
+          "firstContentMs": 545,
+          "finishReason": "stop",
+          "promptTokens": 439,
+          "completionTokens": 35,
+          "reasoningLength": 0,
+          "observationChars": 378,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "select",
+              "selector": "#product",
+              "value": "coffee-b",
+              "raw": "select|#product|coffee-b",
+              "receivedAtMs": 627,
+              "executedAtMs": 663,
+              "result": "ok",
+              "error": null
+            },
+            {
+              "index": 2,
+              "cmd": "fill",
+              "selector": "#qty",
+              "value": "2",
+              "raw": "fill|#qty|2",
+              "receivedAtMs": 627,
+              "executedAtMs": 673,
+              "result": "ok",
+              "error": null
+            },
+            {
+              "index": 3,
+              "cmd": "fill",
+              "selector": "#addr",
+              "value": "上海市浦东新区 1 号",
+              "raw": "fill|#addr|上海市浦东新区 1 号",
+              "receivedAtMs": 692,
+              "executedAtMs": 703,
+              "result": "ok",
+              "error": null
+            },
+            {
+              "index": 4,
+              "cmd": "check",
+              "selector": "#agree",
+              "value": "",
+              "raw": "check|#agree",
+              "receivedAtMs": 693,
+              "executedAtMs": 748,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号\ncheck|#agree"
+        },
+        {
+          "step": 2,
+          "startedAt": 1798440334073,
+          "modelMs": 467,
+          "firstContentMs": 379,
+          "finishReason": "stop",
+          "promptTokens": 490,
+          "completionTokens": 11,
+          "reasoningLength": 0,
+          "observationChars": 396,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "click",
+              "selector": "#submit",
+              "value": "",
+              "raw": "click|#submit",
+              "receivedAtMs": 441,
+              "executedAtMs": 472,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": true,
+          "doneText": "订单已提交",
+          "success": true,
+          "errors": [],
+          "contentHead": "click|#submit\ndone|订单已提交"
+        }
+      ]
+    },
+    {
+      "generatedAt": "2026-12-28T06:45:36.897Z",
+      "task": "checkout",
+      "maxActions": 4,
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "rep": 1,
+      "startedAt": 1798440335308,
+      "success": true,
+      "terminal": true,
+      "timeToSuccessMs": 1589,
+      "timeToDoneMs": 1589,
+      "totalMs": 1589,
+      "stepCount": 2,
+      "llmCalls": 2,
+      "totalPromptTokens": 929,
+      "totalCompletionTokens": 46,
+      "lastCommandError": null,
+      "steps": [
+        {
+          "step": 1,
+          "startedAt": 1798440335315,
+          "modelMs": 522,
+          "firstContentMs": 370,
+          "finishReason": "stop",
+          "promptTokens": 439,
+          "completionTokens": 35,
+          "reasoningLength": 0,
+          "observationChars": 378,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "select",
+              "selector": "#product",
+              "value": "coffee-b",
+              "raw": "select|#product|coffee-b",
+              "receivedAtMs": 454,
+              "executedAtMs": 488,
+              "result": "ok",
+              "error": null
+            },
+            {
+              "index": 2,
+              "cmd": "fill",
+              "selector": "#qty",
+              "value": "2",
+              "raw": "fill|#qty|2",
+              "receivedAtMs": 454,
+              "executedAtMs": 501,
+              "result": "ok",
+              "error": null
+            },
+            {
+              "index": 3,
+              "cmd": "fill",
+              "selector": "#addr",
+              "value": "上海市浦东新区 1 号",
+              "raw": "fill|#addr|上海市浦东新区 1 号",
+              "receivedAtMs": 520,
+              "executedAtMs": 532,
+              "result": "ok",
+              "error": null
+            },
+            {
+              "index": 4,
+              "cmd": "check",
+              "selector": "#agree",
+              "value": "",
+              "raw": "check|#agree",
+              "receivedAtMs": 522,
+              "executedAtMs": 584,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号\ncheck|#agree"
+        },
+        {
+          "step": 2,
+          "startedAt": 1798440336168,
+          "modelMs": 462,
+          "firstContentMs": 289,
+          "finishReason": "stop",
+          "promptTokens": 490,
+          "completionTokens": 11,
+          "reasoningLength": 0,
+          "observationChars": 396,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "click",
+              "selector": "#submit",
+              "value": "",
+              "raw": "click|#submit",
+              "receivedAtMs": 305,
+              "executedAtMs": 358,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": true,
+          "doneText": "订单已提交",
+          "success": true,
+          "errors": [],
+          "contentHead": "click|#submit\ndone|订单已提交"
+        }
+      ]
+    },
+    {
+      "generatedAt": "2026-12-28T06:45:39.115Z",
+      "task": "checkout",
+      "maxActions": 4,
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "rep": 2,
+      "startedAt": 1798440337464,
+      "success": true,
+      "terminal": true,
+      "timeToSuccessMs": 1651,
+      "timeToDoneMs": 1651,
+      "totalMs": 1651,
+      "stepCount": 2,
+      "llmCalls": 2,
+      "totalPromptTokens": 929,
+      "totalCompletionTokens": 46,
+      "lastCommandError": null,
+      "steps": [
+        {
+          "step": 1,
+          "startedAt": 1798440337475,
+          "modelMs": 552,
+          "firstContentMs": 336,
+          "finishReason": "stop",
+          "promptTokens": 439,
+          "completionTokens": 35,
+          "reasoningLength": 0,
+          "observationChars": 378,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "select",
+              "selector": "#product",
+              "value": "coffee-b",
+              "raw": "select|#product|coffee-b",
+              "receivedAtMs": 442,
+              "executedAtMs": 491,
+              "result": "ok",
+              "error": null
+            },
+            {
+              "index": 2,
+              "cmd": "fill",
+              "selector": "#qty",
+              "value": "2",
+              "raw": "fill|#qty|2",
+              "receivedAtMs": 442,
+              "executedAtMs": 503,
+              "result": "ok",
+              "error": null
+            },
+            {
+              "index": 3,
+              "cmd": "fill",
+              "selector": "#addr",
+              "value": "上海市浦东新区 1 号",
+              "raw": "fill|#addr|上海市浦东新区 1 号",
+              "receivedAtMs": 551,
+              "executedAtMs": 569,
+              "result": "ok",
+              "error": null
+            },
+            {
+              "index": 4,
+              "cmd": "check",
+              "selector": "#agree",
+              "value": "",
+              "raw": "check|#agree",
+              "receivedAtMs": 552,
+              "executedAtMs": 625,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号\ncheck|#agree"
+        },
+        {
+          "step": 2,
+          "startedAt": 1798440338360,
+          "modelMs": 490,
+          "firstContentMs": 370,
+          "finishReason": "stop",
+          "promptTokens": 490,
+          "completionTokens": 11,
+          "reasoningLength": 0,
+          "observationChars": 396,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "click",
+              "selector": "#submit",
+              "value": "",
+              "raw": "click|#submit",
+              "receivedAtMs": 450,
+              "executedAtMs": 486,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": true,
+          "doneText": "订单已提交",
+          "success": true,
+          "errors": [],
+          "contentHead": "click|#submit\ndone|订单已提交"
+        }
+      ]
+    }
+  ]
+}

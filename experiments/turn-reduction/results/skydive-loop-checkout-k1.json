@@ -1,0 +1,581 @@
+{
+  "generatedAt": "2026-12-28T06:45:56.548Z",
+  "task": "checkout",
+  "maxActions": 1,
+  "maxTokens": 260,
+  "withThinkingOff": true,
+  "reps": 3,
+  "results": [
+    {
+      "generatedAt": "2026-12-28T06:45:46.038Z",
+      "task": "checkout",
+      "maxActions": 1,
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "rep": 0,
+      "startedAt": 1798440340979,
+      "success": true,
+      "terminal": true,
+      "timeToSuccessMs": 4290,
+      "timeToDoneMs": 5059,
+      "totalMs": 5060,
+      "stepCount": 6,
+      "llmCalls": 6,
+      "totalPromptTokens": 2842,
+      "totalCompletionTokens": 63,
+      "lastCommandError": null,
+      "steps": [
+        {
+          "step": 1,
+          "startedAt": 1798440341013,
+          "modelMs": 735,
+          "firstContentMs": 639,
+          "finishReason": "stop",
+          "promptTokens": 439,
+          "completionTokens": 9,
+          "reasoningLength": 0,
+          "observationChars": 378,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "select",
+              "selector": "#product",
+              "value": "coffee-b",
+              "raw": "select|#product|coffee-b",
+              "receivedAtMs": 735,
+              "executedAtMs": 806,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "select|#product|coffee-b"
+        },
+        {
+          "step": 2,
+          "startedAt": 1798440342089,
+          "modelMs": 401,
+          "firstContentMs": 331,
+          "finishReason": "stop",
+          "promptTokens": 451,
+          "completionTokens": 8,
+          "reasoningLength": 0,
+          "observationChars": 386,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "fill",
+              "selector": "#qty",
+              "value": "2",
+              "raw": "fill|#qty|2",
+              "receivedAtMs": 401,
+              "executedAtMs": 418,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "fill|#qty|2"
+        },
+        {
+          "step": 3,
+          "startedAt": 1798440342772,
+          "modelMs": 421,
+          "firstContentMs": 313,
+          "finishReason": "stop",
+          "promptTokens": 461,
+          "completionTokens": 13,
+          "reasoningLength": 0,
+          "observationChars": 386,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "fill",
+              "selector": "#addr",
+              "value": "上海市浦东新区 1 号",
+              "raw": "fill|#addr|上海市浦东新区 1 号",
+              "receivedAtMs": 421,
+              "executedAtMs": 432,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "fill|#addr|上海市浦东新区 1 号"
+        },
+        {
+          "step": 4,
+          "startedAt": 1798440343475,
+          "modelMs": 430,
+          "firstContentMs": 365,
+          "finishReason": "stop",
+          "promptTokens": 483,
+          "completionTokens": 5,
+          "reasoningLength": 0,
+          "observationChars": 397,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "check",
+              "selector": "#agree",
+              "value": "",
+              "raw": "check|#agree",
+              "receivedAtMs": 430,
+              "executedAtMs": 457,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "check|#agree"
+        },
+        {
+          "step": 5,
+          "startedAt": 1798440344198,
+          "modelMs": 794,
+          "firstContentMs": 733,
+          "finishReason": "stop",
+          "promptTokens": 490,
+          "completionTokens": 5,
+          "reasoningLength": 0,
+          "observationChars": 396,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "click",
+              "selector": "#submit",
+              "value": "",
+              "raw": "click|#submit",
+              "receivedAtMs": 794,
+              "executedAtMs": 815,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": true,
+          "errors": [],
+          "contentHead": "click|#submit"
+        },
+        {
+          "step": 6,
+          "startedAt": 1798440345270,
+          "modelMs": 508,
+          "firstContentMs": 361,
+          "finishReason": "stop",
+          "promptTokens": 518,
+          "completionTokens": 23,
+          "reasoningLength": 0,
+          "observationChars": 429,
+          "commands": [],
+          "ignoredLines": [],
+          "done": true,
+          "doneText": "下单成功：coffee-b × 2，寄往 上海市浦东新区 1 号",
+          "success": true,
+          "errors": [],
+          "contentHead": "done|下单成功：coffee-b × 2，寄往 上海市浦东新区 1 号"
+        }
+      ]
+    },
+    {
+      "generatedAt": "2026-12-28T06:45:51.398Z",
+      "task": "checkout",
+      "maxActions": 1,
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "rep": 1,
+      "startedAt": 1798440346581,
+      "success": true,
+      "terminal": true,
+      "timeToSuccessMs": 4150,
+      "timeToDoneMs": 4817,
+      "totalMs": 4817,
+      "stepCount": 6,
+      "llmCalls": 6,
+      "totalPromptTokens": 2842,
+      "totalCompletionTokens": 74,
+      "lastCommandError": null,
+      "steps": [
+        {
+          "step": 1,
+          "startedAt": 1798440346589,
+          "modelMs": 654,
+          "firstContentMs": 490,
+          "finishReason": "stop",
+          "promptTokens": 439,
+          "completionTokens": 9,
+          "reasoningLength": 0,
+          "observationChars": 378,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "select",
+              "selector": "#product",
+              "value": "coffee-b",
+              "raw": "select|#product|coffee-b",
+              "receivedAtMs": 654,
+              "executedAtMs": 684,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "select|#product|coffee-b"
+        },
+        {
+          "step": 2,
+          "startedAt": 1798440347540,
+          "modelMs": 441,
+          "firstContentMs": 389,
+          "finishReason": "stop",
+          "promptTokens": 451,
+          "completionTokens": 8,
+          "reasoningLength": 0,
+          "observationChars": 386,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "fill",
+              "selector": "#qty",
+              "value": "2",
+              "raw": "fill|#qty|2",
+              "receivedAtMs": 441,
+              "executedAtMs": 450,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "fill|#qty|2"
+        },
+        {
+          "step": 3,
+          "startedAt": 1798440348254,
+          "modelMs": 581,
+          "firstContentMs": 531,
+          "finishReason": "stop",
+          "promptTokens": 461,
+          "completionTokens": 13,
+          "reasoningLength": 0,
+          "observationChars": 386,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "fill",
+              "selector": "#addr",
+              "value": "上海市浦东新区 1 号",
+              "raw": "fill|#addr|上海市浦东新区 1 号",
+              "receivedAtMs": 581,
+              "executedAtMs": 589,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "fill|#addr|上海市浦东新区 1 号"
+        },
+        {
+          "step": 4,
+          "startedAt": 1798440349109,
+          "modelMs": 581,
+          "firstContentMs": 355,
+          "finishReason": "stop",
+          "promptTokens": 483,
+          "completionTokens": 5,
+          "reasoningLength": 0,
+          "observationChars": 397,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "check",
+              "selector": "#agree",
+              "value": "",
+              "raw": "check|#agree",
+              "receivedAtMs": 581,
+              "executedAtMs": 600,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "check|#agree"
+        },
+        {
+          "step": 5,
+          "startedAt": 1798440349968,
+          "modelMs": 484,
+          "firstContentMs": 402,
+          "finishReason": "stop",
+          "promptTokens": 490,
+          "completionTokens": 5,
+          "reasoningLength": 0,
+          "observationChars": 396,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "click",
+              "selector": "#submit",
+              "value": "",
+              "raw": "click|#submit",
+              "receivedAtMs": 484,
+              "executedAtMs": 507,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": true,
+          "errors": [],
+          "contentHead": "click|#submit"
+        },
+        {
+          "step": 6,
+          "startedAt": 1798440350734,
+          "modelMs": 411,
+          "firstContentMs": 248,
+          "finishReason": "stop",
+          "promptTokens": 518,
+          "completionTokens": 34,
+          "reasoningLength": 0,
+          "observationChars": 429,
+          "commands": [],
+          "ignoredLines": [],
+          "done": true,
+          "doneText": "下单成功：埃塞俄比亚 耶加雪菲（coffee-b）× 2，寄往 上海市浦东新区 1 号。",
+          "success": true,
+          "errors": [],
+          "contentHead": "done|下单成功：埃塞俄比亚 耶加雪菲（coffee-b）× 2，寄往 上海市浦东新区 1 号。"
+        }
+      ]
+    },
+    {
+      "generatedAt": "2026-12-28T06:45:56.544Z",
+      "task": "checkout",
+      "maxActions": 1,
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "rep": 2,
+      "startedAt": 1798440351896,
+      "success": true,
+      "terminal": true,
+      "timeToSuccessMs": 3874,
+      "timeToDoneMs": 4648,
+      "totalMs": 4648,
+      "stepCount": 6,
+      "llmCalls": 6,
+      "totalPromptTokens": 2842,
+      "totalCompletionTokens": 97,
+      "lastCommandError": null,
+      "steps": [
+        {
+          "step": 1,
+          "startedAt": 1798440351905,
+          "modelMs": 527,
+          "firstContentMs": 434,
+          "finishReason": "stop",
+          "promptTokens": 439,
+          "completionTokens": 9,
+          "reasoningLength": 0,
+          "observationChars": 378,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "select",
+              "selector": "#product",
+              "value": "coffee-b",
+              "raw": "select|#product|coffee-b",
+              "receivedAtMs": 527,
+              "executedAtMs": 560,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "select|#product|coffee-b"
+        },
+        {
+          "step": 2,
+          "startedAt": 1798440352725,
+          "modelMs": 571,
+          "firstContentMs": 363,
+          "finishReason": "stop",
+          "promptTokens": 451,
+          "completionTokens": 31,
+          "reasoningLength": 0,
+          "observationChars": 386,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "fill",
+              "selector": "#qty",
+              "value": "2",
+              "raw": "fill|#qty|2",
+              "receivedAtMs": 420,
+              "executedAtMs": 427,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [
+            "fill|#addr|上海市浦东新区 1 号",
+            "check|#agree",
+            "click|#submit"
+          ],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "fill|#qty|2\nfill|#addr|上海市浦东新区 1 号\ncheck|#agree\nclick|#submit"
+        },
+        {
+          "step": 3,
+          "startedAt": 1798440353553,
+          "modelMs": 459,
+          "firstContentMs": 368,
+          "finishReason": "stop",
+          "promptTokens": 461,
+          "completionTokens": 13,
+          "reasoningLength": 0,
+          "observationChars": 386,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "fill",
+              "selector": "#addr",
+              "value": "上海市浦东新区 1 号",
+              "raw": "fill|#addr|上海市浦东新区 1 号",
+              "receivedAtMs": 459,
+              "executedAtMs": 465,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "fill|#addr|上海市浦东新区 1 号"
+        },
+        {
+          "step": 4,
+          "startedAt": 1798440354287,
+          "modelMs": 354,
+          "firstContentMs": 296,
+          "finishReason": "stop",
+          "promptTokens": 483,
+          "completionTokens": 5,
+          "reasoningLength": 0,
+          "observationChars": 397,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "check",
+              "selector": "#agree",
+              "value": "",
+              "raw": "check|#agree",
+              "receivedAtMs": 354,
+              "executedAtMs": 371,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "check|#agree"
+        },
+        {
+          "step": 5,
+          "startedAt": 1798440354925,
+          "modelMs": 562,
+          "firstContentMs": 488,
+          "finishReason": "stop",
+          "promptTokens": 490,
+          "completionTokens": 5,
+          "reasoningLength": 0,
+          "observationChars": 396,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "click",
+              "selector": "#submit",
+              "value": "",
+              "raw": "click|#submit",
+              "receivedAtMs": 562,
+              "executedAtMs": 582,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": true,
+          "errors": [],
+          "contentHead": "click|#submit"
+        },
+        {
+          "step": 6,
+          "startedAt": 1798440355771,
+          "modelMs": 516,
+          "firstContentMs": 303,
+          "finishReason": "stop",
+          "promptTokens": 518,
+          "completionTokens": 34,
+          "reasoningLength": 0,
+          "observationChars": 429,
+          "commands": [],
+          "ignoredLines": [],
+          "done": true,
+          "doneText": "下单成功：埃塞俄比亚 耶加雪菲（coffee-b）× 2，寄往 上海市浦东新区 1 号。",
+          "success": true,
+          "errors": [],
+          "contentHead": "done|下单成功：埃塞俄比亚 耶加雪菲（coffee-b）× 2，寄往 上海市浦东新区 1 号。"
+        }
+      ]
+    }
+  ]
+}

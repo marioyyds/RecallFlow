@@ -152,6 +152,7 @@ export class AgentRunState {
       succeededToolNames: this.succeededToolNames,
       deterministicFails: this.deterministicFails,
       lastProgressIter: this.lastProgressIter,
+      browserLedger: (this as any).browserLedger,
     };
   }
 }

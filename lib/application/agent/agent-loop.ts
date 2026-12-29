@@ -26,7 +26,15 @@ import { AgentRunFinalizer } from './agent-finalizer.ts';
 import { CompletionCoordinator } from './agent-completion.ts';
 import { ToolCallPipeline } from './tool-call-pipeline.ts';
 import { JevFastController } from './jev-controller.ts';
-import { decideAutoFast } from './coordinator.ts';
+import { compactFastLaneMessages } from './fast-lane-ledger.ts';
+import { createEarlyToolRunner } from './stream-early-tools.ts';
+import { listJevModels } from './jev-client.ts';
+import { decideAutoFast, shouldRunLegacyJevLane } from './coordinator.ts';
+import { activePlanStep } from './plan-contract.ts';
+import { fastTools, runFastFill } from './fast-fill.ts';
+import { runBrowse } from './browse-loop.ts';
+import { runBrowserRuntime } from './browser-runtime.ts';
+import { INTENTS } from './intent-router.ts';
 import type { JevFastDecision } from './jev-action-space.ts';
 
 const CONTEXT_COLLAPSE_TOKENS = CONTEXT_TUNING.collapseTokens;
@@ -58,6 +66,24 @@ export async function runAgentLoop(
   const toolPipeline = new ToolCallPipeline(state, port, signal);
   const jevFast = new JevFastController(state, toolPipeline, signal);
   const completion = new CompletionCoordinator(state);
+  const fastFill = /^\/fast(?:-ai)?(?:\s|$)/.test(state.instruction.trim());
+  const browse = /^\/browse(?:-ai|-jev)?(?:\s|$)/.test(state.instruction.trim());
+  // 默认浏览器运行时（v2）开关：显式 /fast、/browse 始终保留零模型语义，
+  // 普通浏览器任务走统一调度器；可设 browserRuntimeV2=false 回滚到原慢循环。
+  const runtimeV2 = settings?.browserRuntimeV2 !== false;
+  const explicitBrowser = fastFill || browse;
+  // 预热：任务开头就用与 JEV 相同的端点做一次轻量 GET /models，把 DNS/TLS/连接
+  // 建好，与首轮慢模型生成重叠；失败/被中断都吞掉，绝不影响任务本身。
+  // 用列表请求而不是提前跑一次 systemone，既没有判定成本，也不会浪费决策。
+  const jevForWarm = settings && settings.jev;
+  if (
+    !fastFill && !browse && jevForWarm &&
+    jevForWarm.enabled === true &&
+    jevForWarm.baseUrl &&
+    jevForWarm.apiKey
+  ) {
+    listJevModels(jevForWarm, { signal }).catch(() => {});
+  }
   const resumeIteration = state.resumeIteration;
   const persist = (extra: Record<string, any> = {}) =>
     finalizer.persist(extra);
@@ -178,11 +204,115 @@ export async function runAgentLoop(
       nextIteration: iter,
     }).catch(() => {});
 
-    // 唯一调度者：只有协调器说“值得”才起快路；计划只读时直接慢思考。
-    const autoFast = decideAutoFast({
-      plan: state.ctx.plan,
-      eligibility: () => jevFast.autoFastEligibility(),
+    if (fastFill || browse) {
+      if (prepared.canResume || deadlineWrapUpSent || state.ctx.plan?.length) {
+        await finalizer.failed('快速操作仅支持新任务，已停止以避免重复写入。');
+        return;
+      }
+      if (browse) {
+        const outcome = await runBrowse(state, fastTools(state, toolPipeline, persist, signal), signal);
+        if (outcome.cancelled) await finalizer.cancelled('interrupted', 'interrupted');
+        else if (outcome.summary) await finalizer.completeTask('complete_task', outcome.summary, false);
+        else await finalizer.failed(outcome.error || '快速操作未完成');
+        return;
+      }
+      const result = await runFastFill(state, toolPipeline, persist, signal);
+      if (result === 'cancelled') await finalizer.cancelled('interrupted', 'interrupted');
+      else if (typeof result === 'string') await finalizer.failed(result);
+      else await finalizer.completeTask('type_text', '已填写 ' + result + ' 项，未点击提交。', false);
+      return;
+    }
+
+    // 默认路径：普通自然语言浏览器任务进入统一运行时（本地 → 已验证路径 →
+    // 紧凑模型 → 必要时交回慢模型）。显式命令/非浏览器任务不进入这里。
+    if (runtimeV2 && state.intent === INTENTS.BROWSER && !explicitBrowser) {
+      const active = (state as any).browserSession;
+      const canEnter =
+        !active ||
+        (active.handoffCount > 0 &&
+          active.handoffCount < 2 &&
+          iter > Number(active.lastHandoffIter ?? -1) &&
+          !(state.ctx.plan && state.ctx.plan.length));
+      if (canEnter) {
+        const messagesBeforeRuntime = state.messages.length;
+        if (active) active.lastHandoffIter = iter;
+        const runtimeOutcome = await runBrowserRuntime(state, {
+          toolPipeline,
+          persist,
+          signal,
+          iter,
+        });
+        if (runtimeOutcome.kind === 'completed') {
+          await finalizer.completeTask('browser_runtime', runtimeOutcome.summary || '', false);
+          return;
+        }
+        if (runtimeOutcome.kind === 'cancelled') {
+          await finalizer.cancelled('interrupted', 'interrupted');
+          return;
+        }
+        if (runtimeOutcome.kind === 'failed') {
+          await finalizer.failed(runtimeOutcome.error || '浏览器任务未完成');
+          return;
+        }
+        // 交回慢模型/规划路径：保留已完成动作与观察，压缩成一条紧凑台账，不重复执行。
+        const session = (state as any).browserSession;
+        if (session) {
+          session.handoffCount = Number(session.handoffCount || 0) + 1;
+          session.lastHandoffIter = iter;
+          state.trace({
+            phase: 'runtime-handoff',
+            iter,
+            reason: runtimeOutcome.reason || 'handoff',
+            actions: Array.isArray(session.actions) ? session.actions.length : 0,
+          });
+        }
+        if (state.messages.length > messagesBeforeRuntime) {
+          const snap = state.ctx.lastSnapshot as any;
+          const compacted = compactFastLaneMessages(state.messages, messagesBeforeRuntime, {
+            url: String(snap?.url || state.ctx.pageUrl || ''),
+            fingerprint: String(snap?.fingerprint || ''),
+            elementCount: Array.isArray(snap?.elements) ? snap.elements.length : undefined,
+          });
+          if (compacted.changed) {
+            state.trace({
+              phase: 'fast-lane-compact',
+              iter,
+              removed: compacted.removed,
+              actionCount: compacted.actionCount,
+              source: 'browser-runtime',
+            });
+          }
+        }
+        state.messages.push({
+          role: 'user',
+          content:
+            '【浏览器运行时交接】任务尚未完成，已交回慢模型/规划路径继续。\n' +
+            '用户目标：' + String(state.instruction || '').slice(0, 400) + '\n' +
+            '当前页面：' + String(state.ctx.pageUrl || state.ctx.lastSnapshot?.url || '') + '\n' +
+            '当前观察摘要：' +
+            String(state.ctx.lastSnapshot?.text || '').replace(/\s+/g, ' ').slice(0, 400) + '\n' +
+            '已成功动作数：' + (Array.isArray(session?.actions) ? session.actions.length : 0) + '\n' +
+            '最近失败：' + String(session?.lastFailure || runtimeOutcome.reason || '无').slice(0, 200) + '\n' +
+            '要求：已有动作不要重复执行；先观察再继续，保留原审批与验证；完成后自然回答或调用 complete_task。',
+        });
+      }
+    }
+
+    // 唯一调度者：默认运行时接管过的任务不再启动旧 JEV 自动快路（避免两个
+    // 调度器交替驱动页面与额外 JEV 调用）；慢模型显式 nextAction 委托与回滚/
+    // 显式命令/非浏览器任务仍保留旧快路。
+    const legacyLane = shouldRunLegacyJevLane({
+      runtimeV2,
+      explicitBrowser,
+      hasRuntimeSession: Boolean((state as any).browserSession),
+      hasDelegatedAction: Boolean(activePlanStep(state.ctx.plan)?.nextAction),
     });
+    const autoFast = legacyLane
+      ? decideAutoFast({
+          plan: state.ctx.plan,
+          eligibility: () => jevFast.autoFastEligibility(),
+        })
+      : { ok: false, reason: 'runtime-v2-owned' };
     if (!autoFast.ok) {
       state.trace({
         phase: 'coordinator',
@@ -191,6 +321,7 @@ export async function runAgentLoop(
         reason: autoFast.reason,
       });
     }
+    const messagesBeforeJev = state.messages.length;
     const jevOutcome = autoFast.ok
       ? await jevFast.runAvailable(iter, persist)
       : ({ kind: 'skipped', reason: autoFast.reason } as const);
@@ -200,6 +331,24 @@ export async function runAgentLoop(
     }
     if (jevOutcome.kind === 'shadow') {
       pendingJevShadow = jevOutcome.decision;
+    }
+    if (autoFast.ok && state.messages.length > messagesBeforeJev) {
+      // 快路这一批的合成 tool 交换只服务于执行/记录管线；慢模型只需要一份
+      // 紧凑台账（当前观察摘要 + 本批动作），完整内容仍在 trace 里。
+      const snap = state.ctx.lastSnapshot as any;
+      const compacted = compactFastLaneMessages(state.messages, messagesBeforeJev, {
+        url: String(snap?.url || state.ctx.pageUrl || ''),
+        fingerprint: String(snap?.fingerprint || ''),
+        elementCount: Array.isArray(snap?.elements) ? snap.elements.length : undefined,
+      });
+      if (compacted.changed) {
+        state.trace({
+          phase: 'fast-lane-compact',
+          iter,
+          removed: compacted.removed,
+          actionCount: compacted.actionCount,
+        });
+      }
     }
 
     const historyTokens = estimateMessagesTokens(state.messages);
@@ -281,6 +430,12 @@ export async function runAgentLoop(
     }
 
     let step: any;
+    const earlyRunner = createEarlyToolRunner({
+      state,
+      toolPipeline,
+      signal,
+      iter,
+    });
     try {
       step = await streamAgentStep(
         port,
@@ -288,9 +443,17 @@ export async function runAgentLoop(
         state.messages,
         signal,
         state.tools,
-        state.emit
+        state.emit,
+        undefined,
+        (call: any) => earlyRunner.onToolCallReady(call)
       );
+      if (!step.error) {
+        const earlyResults = await earlyRunner.takeResults();
+        if (earlyResults.size) step.earlyResults = earlyResults;
+      }
+      earlyRunner.dispose();
     } catch (error: any) {
+      earlyRunner.dispose();
       if (error?.name === 'AbortError') {
         state.messages.length = safeMessageLength;
         const partial = error.partial || null;

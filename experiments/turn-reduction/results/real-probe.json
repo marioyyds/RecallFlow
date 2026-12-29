@@ -1,0 +1,1123 @@
+{
+  "generatedAt": "2026-12-28T06:19:04.572Z",
+  "baseHost": "llm-wxhrhq33nuvg2yw6.cn-beijing.maas.aliyuncs.com",
+  "model": "deepseek-v4.1-flash-1214",
+  "ks": [
+    1,
+    2,
+    3
+  ],
+  "reps": 4,
+  "tools": [
+    "select_option",
+    "type_text",
+    "check_box",
+    "click_element"
+  ],
+  "results": [
+    {
+      "k": 1,
+      "rep": 0,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438691928,
+      "endedAt": 1798438693102,
+      "ttftAnyMs": 422,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 422,
+      "ttftToolMs": 991,
+      "totalMs": 1174,
+      "toolCount": 1,
+      "expectedToolCount": 1,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_qwYlxuVLE81pdMxgbp7R6164",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "label": "埃塞俄比亚 耶加雪菲"
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 149,
+        "total_tokens": 1838,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 85,
+          "text_tokens": 63
+        }
+      },
+      "content": "",
+      "reasoningHead": "The task says output exactly 1 tool call. We need to do multiple things: select product, set qty, fill addr, check checkbox, click submit. But exactly 1 tool call only. So pick the first one in order: select #product to coffee-b (埃塞俄比亚 耶加雪菲).\n\nUse select_option with selector #product and value coffee-b or label. Output only the call.",
+      "reasoningLen": 335,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438691928
+        },
+        {
+          "label": "headers",
+          "at": 1798438692349
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438692350
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438692350
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438692919
+        }
+      ]
+    },
+    {
+      "k": 1,
+      "rep": 1,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438693368,
+      "endedAt": 1798438694596,
+      "ttftAnyMs": 499,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 499,
+      "ttftToolMs": 1061,
+      "totalMs": 1228,
+      "toolCount": 1,
+      "expectedToolCount": 1,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_JiDxzN34VbW2ADHEJH8t2026",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "label": "埃塞俄比亚 耶加雪菲"
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 153,
+        "total_tokens": 1842,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 89,
+          "text_tokens": 63
+        }
+      },
+      "content": "",
+      "reasoningHead": "The user asks for exactly 1 tool call in this response. Order: first fill product select. Which one first? Likely select product first as it's first in order. Output select_option selector #product label 埃塞俄比亚 耶加雪菲.\n\nBut note select_option params: ref, selector, value, label, index. Use label \"埃塞俄比亚 耶加雪菲\". Output only the tool call.",
+      "reasoningLen": 334,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438693368
+        },
+        {
+          "label": "headers",
+          "at": 1798438693867
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438693867
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438693867
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438694429
+        }
+      ]
+    },
+    {
+      "k": 1,
+      "rep": 2,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438694859,
+      "endedAt": 1798438696068,
+      "ttftAnyMs": 408,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 408,
+      "ttftToolMs": 1054,
+      "totalMs": 1209,
+      "toolCount": 1,
+      "expectedToolCount": 1,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_XhptvZNIZDI4h3GaA6hi3788",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "value": "coffee-b"
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 148,
+        "total_tokens": 1837,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 90,
+          "text_tokens": 57
+        }
+      },
+      "content": "",
+      "reasoningHead": "The user asks for exactly 1 tool call in this response. The task has multiple steps, but they want just one tool call in this response. Which one first? Select product first probably. Output just the tool call.\n\nUse select_option with selector #product, value coffee-b.\n\nThe instruction: \"请在本响应中直接输出恰好 1 个工具调用（按应执行顺序）\" — the first call. So select_option.",
+      "reasoningLen": 354,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438694859
+        },
+        {
+          "label": "headers",
+          "at": 1798438695267
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438695267
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438695267
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438695913
+        }
+      ]
+    },
+    {
+      "k": 1,
+      "rep": 3,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438696327,
+      "endedAt": 1798438697700,
+      "ttftAnyMs": 538,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 538,
+      "ttftToolMs": 1335,
+      "totalMs": 1373,
+      "toolCount": 1,
+      "expectedToolCount": 1,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_JGqBPkB1gGG4X7U2c6ce9802",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "value": "coffee-b"
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 157,
+        "total_tokens": 1846,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 99,
+          "text_tokens": 57
+        }
+      },
+      "content": "",
+      "reasoningHead": "The user wants exactly 1 tool call, offline probe. The natural first step: select product. Only one call allowed. Output only the tool call.\n\nUse select_option with selector #product, label \"埃塞俄比亚 耶加雪菲\" or value coffee-b. The option label is \"埃塞俄比亚 耶加雪菲(coffee-b)\"? Spec says 埃塞俄比亚 耶加雪菲(coffee-b). Safer to use value coffee-b.",
+      "reasoningLen": 326,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438696327
+        },
+        {
+          "label": "headers",
+          "at": 1798438696865
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438696865
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438696865
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438697662
+        }
+      ]
+    },
+    {
+      "k": 2,
+      "rep": 0,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438697951,
+      "endedAt": 1798438700680,
+      "ttftAnyMs": 322,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 322,
+      "ttftToolMs": 2376,
+      "totalMs": 2729,
+      "toolCount": 2,
+      "expectedToolCount": 2,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_6RcwzDhU44qZSQB9YbL43208",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "value": "coffee-b"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_01_tUHR0hveP06Mdkug1b4l3847",
+          "name": "type_text",
+          "args": {
+            "value": "2",
+            "selector": "#qty",
+            "clearFirst": true
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 434,
+        "total_tokens": 2123,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 313,
+          "text_tokens": 120
+        }
+      },
+      "content": "",
+      "reasoningHead": "The user wants exactly 2 tool calls. But the task requires: select product, set qty, fill addr, check checkbox, submit. That's 5 actions. But they ask for exactly 2 tool calls. Hmm — this is a batch experiment; they want exactly 2 tool calls in order. I should output the 2 most important/first ones? Probably the instruction says output exactly 2 tool calls. I'll pick... hmm.\n\nLikely they want the two calls that represent the most critical/dependent ones. I'd choose select_option for #product and",
+      "reasoningLen": 1325,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438697951
+        },
+        {
+          "label": "headers",
+          "at": 1798438698273
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438698273
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438698273
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438700327
+        }
+      ]
+    },
+    {
+      "k": 2,
+      "rep": 1,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438700942,
+      "endedAt": 1798438706062,
+      "ttftAnyMs": 283,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 283,
+      "ttftToolMs": 4769,
+      "totalMs": 5120,
+      "toolCount": 2,
+      "expectedToolCount": 2,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_8rnuTDe5Kqr8aUdrjZal2064",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "value": "coffee-b"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_01_kYQjyb9nARPkJ387LJXd7390",
+          "name": "type_text",
+          "args": {
+            "selector": "#qty",
+            "value": "2",
+            "clearFirst": true
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 725,
+        "total_tokens": 2414,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 604,
+          "text_tokens": 120
+        }
+      },
+      "content": "",
+      "reasoningHead": "We need output exactly 2 tool calls in order. Need complete task with only 2 calls? We need choose product, qty 2, address, checkbox, submit — many actions. But request explicitly exactly 2 tool calls. Need pick most consequential? Maybe type_text can input multiple? Tools only each one action. Could use type_text selector? Can't combine fields. Could maybe select_option to #product with label. Then another call maybe type_text? But remaining quantity, address, checkbox, submit impossible. Need ",
+      "reasoningLen": 2803,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438700942
+        },
+        {
+          "label": "headers",
+          "at": 1798438701225
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438701225
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438701225
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438705711
+        }
+      ]
+    },
+    {
+      "k": 2,
+      "rep": 2,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438706315,
+      "endedAt": 1798438708566,
+      "ttftAnyMs": 685,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 685,
+      "ttftToolMs": 1796,
+      "totalMs": 2251,
+      "toolCount": 2,
+      "expectedToolCount": 2,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_BymPQFLyuxM7UBSMkjfF9561",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "value": "coffee-b"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_01_RQndat2N1aePG6gYsb2a0070",
+          "name": "type_text",
+          "args": {
+            "selector": "#qty",
+            "value": "2",
+            "clearFirst": true
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 255,
+        "total_tokens": 1944,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 135,
+          "text_tokens": 119
+        }
+      },
+      "content": "",
+      "reasoningHead": "I need to output exactly 2 tool calls... but the task requires: select product, set qty to 2, fill address, check checkbox, click submit. That's 5 actions. But they ask for exactly 2 tool calls. Hmm. I must output exactly 2 tool calls. So pick the most important ones? Perhaps combine: type_text for qty and addr? Still multiple.\n\nI need to choose 2 calls in execution order. Likely the first two actions: select_option #product = coffee-b, then type_text #qty = 2. That's the natural choice followin",
+      "reasoningLen": 542,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438706315
+        },
+        {
+          "label": "headers",
+          "at": 1798438707000
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438707000
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438707000
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438708111
+        }
+      ]
+    },
+    {
+      "k": 2,
+      "rep": 3,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438708822,
+      "endedAt": 1798438710910,
+      "ttftAnyMs": 329,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 329,
+      "ttftToolMs": 1733,
+      "totalMs": 2088,
+      "toolCount": 2,
+      "expectedToolCount": 2,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_cJy8qkJCeDcjItpmYsCo7657",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "label": "埃塞俄比亚 耶加雪菲"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_01_5qi8n7GsVedJ9g4qd6XZ0562",
+          "name": "type_text",
+          "args": {
+            "value": "2",
+            "selector": "#qty",
+            "clearFirst": true
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 369,
+        "total_tokens": 2058,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 243,
+          "text_tokens": 125
+        }
+      },
+      "content": "",
+      "reasoningHead": "The user wants exactly 2 tool calls in this response. But the task requires: select product, set qty to 2, fill addr, check checkbox, click submit. That's 5 actions. But they ask for exactly 2 tool calls... Hmm, \"请在本响应中直接输出恰好 2 个工具调用（按应执行顺序）\".\n\nSo I must pick the 2 most important / first two calls in order. Probably select_option on #product (埃塞俄比亚 耶加雪菲) and type_text on #qty with value 2 clearFirst true. Those are the first two actions in sequence.\n\nBut wait — maybe we could be clever: could we",
+      "reasoningLen": 883,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438708822
+        },
+        {
+          "label": "headers",
+          "at": 1798438709151
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438709151
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438709151
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438710556
+        }
+      ]
+    },
+    {
+      "k": 3,
+      "rep": 0,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438711170,
+      "endedAt": 1798438718598,
+      "ttftAnyMs": 340,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 340,
+      "ttftToolMs": 7101,
+      "totalMs": 7428,
+      "toolCount": 3,
+      "expectedToolCount": 3,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_z8QJV0pJsduV80LM3TFo4439",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "value": "coffee-b"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_01_PC8et4S7X1g3VL6mjDrR4331",
+          "name": "type_text",
+          "args": {
+            "selector": "#qty",
+            "value": "2",
+            "clearFirst": true
+          }
+        },
+        {
+          "index": 2,
+          "id": "call_02_qtDWElnI2GhzKWR3ucmQ1933",
+          "name": "type_text",
+          "args": {
+            "selector": "#addr",
+            "value": "上海市浦东新区 1 号",
+            "clearFirst": true
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 1029,
+        "total_tokens": 2718,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 840,
+          "text_tokens": 188
+        }
+      },
+      "content": "",
+      "reasoningHead": "We need need output exactly 3 tool calls, no explanation. Need accomplish order with exactly 3 calls, but controls seemingly need select, qty, addr, checkbox, submit = 5 actions. Need think if tools can combine? type_text only text input; select_option; check_box; click_element. Exactly 3 tool calls. Maybe selector supports comma-separated? No. Could perhaps type_text into #addr with value? Doesn't handle select/check/button. Need choose 3 actions maybe select product, type qty+addr via multi-ta",
+      "reasoningLen": 3641,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438711170
+        },
+        {
+          "label": "headers",
+          "at": 1798438711510
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438711510
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438711510
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438718271
+        }
+      ]
+    },
+    {
+      "k": 3,
+      "rep": 1,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438718857,
+      "endedAt": 1798438721732,
+      "ttftAnyMs": 526,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 526,
+      "ttftToolMs": 2308,
+      "totalMs": 2875,
+      "toolCount": 3,
+      "expectedToolCount": 3,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_nC3K77SduJ8Guc2fW9Sr2229",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "label": "埃塞俄比亚 耶加雪菲"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_01_hoiO0PxXaSGcTwXnx2Sc4915",
+          "name": "type_text",
+          "args": {
+            "selector": "#qty",
+            "value": "2",
+            "clearFirst": true
+          }
+        },
+        {
+          "index": 2,
+          "id": "call_02_ZxPBrG3bSd99wQsdqrPV5717",
+          "name": "type_text",
+          "args": {
+            "selector": "#addr",
+            "value": "上海市浦东新区 1 号",
+            "clearFirst": true
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 479,
+        "total_tokens": 2168,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 284,
+          "text_tokens": 194
+        }
+      },
+      "content": "",
+      "reasoningHead": "The user wants exactly 3 tool calls in order. But the task requires: select product, set qty to 2, fill addr, check checkbox, submit. That's 5 actions. But they demand exactly 3 tool calls. Hmm.\n\nWe must pick 3 tool calls. Which three? Perhaps select product, type qty (clearFirst, value \"2\"), type addr. But then checkbox and submit missing. Alternatively combine? We only have tools: type_text, select_option, check_box, click_element.\n\nExactly 3 calls. Maybe choose the three highest-priority? Hmm",
+      "reasoningLen": 1205,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438718857
+        },
+        {
+          "label": "headers",
+          "at": 1798438719383
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438719383
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438719383
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438721165
+        }
+      ]
+    },
+    {
+      "k": 3,
+      "rep": 2,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438721987,
+      "endedAt": 1798438740913,
+      "ttftAnyMs": 329,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 329,
+      "ttftToolMs": 18389,
+      "totalMs": 18926,
+      "toolCount": 3,
+      "expectedToolCount": 3,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_gGhZyW4bHkxEAyjPDuDL5653",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "label": "埃塞俄比亚 耶加雪菲"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_01_RkkcZjMND0kmr6SDi9Vj3550",
+          "name": "type_text",
+          "args": {
+            "selector": "#qty",
+            "value": "2",
+            "clearFirst": true
+          }
+        },
+        {
+          "index": 2,
+          "id": "call_02_fBC0SK83rk1JB4Em8T0q0633",
+          "name": "type_text",
+          "args": {
+            "selector": "#addr",
+            "value": "上海市浦东新区 1 号",
+            "clearFirst": true
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 2836,
+        "total_tokens": 4525,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2641,
+          "text_tokens": 194
+        }
+      },
+      "content": "",
+      "reasoningHead": "We need output exactly 3 tool calls, using provided tools. Need complete order: select product, qty 2, addr, checkbox, submit. But only 3 tool calls? Need pack? Tools available: select_option, type_text, check_box, click_element. Need do multiple things in 3 calls somehow? Perhaps type_text can't select. We need exactly 3 tool calls in order. Maybe select_option for product, type_text for qty and address? Can't combine. Could type_text target #qty value \"2\" and address? No. Need checkbox and cli",
+      "reasoningLen": 11278,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438721987
+        },
+        {
+          "label": "headers",
+          "at": 1798438722316
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438722316
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438722316
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438740376
+        }
+      ]
+    },
+    {
+      "k": 3,
+      "rep": 3,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798438741164,
+      "endedAt": 1798438744571,
+      "ttftAnyMs": 392,
+      "ttftContentMs": null,
+      "ttftReasoningMs": 392,
+      "ttftToolMs": 2816,
+      "totalMs": 3407,
+      "toolCount": 3,
+      "expectedToolCount": 3,
+      "exactCount": true,
+      "checks": [
+        {
+          "index": 0,
+          "expectedName": "select_option",
+          "actualName": "select_option",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expectedName": "type_text",
+          "actualName": "type_text",
+          "correct": true
+        }
+      ],
+      "allExpectedActionsCorrect": true,
+      "toolCalls": [
+        {
+          "index": 0,
+          "id": "call_00_7FbuQBAJfJcBmcQycbOv5771",
+          "name": "select_option",
+          "args": {
+            "selector": "#product",
+            "value": "coffee-b"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_01_YGHfWcm5ALcjATG7O95s3162",
+          "name": "type_text",
+          "args": {
+            "value": "2",
+            "selector": "#qty",
+            "clearFirst": true
+          }
+        },
+        {
+          "index": 2,
+          "id": "call_02_sz7MzcqSq0xXOb96AyeS3675",
+          "name": "type_text",
+          "args": {
+            "value": "上海市浦东新区 1 号",
+            "selector": "#addr",
+            "clearFirst": true
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "usage": {
+        "prompt_tokens": 1689,
+        "completion_tokens": 583,
+        "total_tokens": 2272,
+        "prompt_tokens_details": {
+          "cached_tokens": 1664,
+          "image_tokens": 0,
+          "text_tokens": 1689
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 395,
+          "text_tokens": 187
+        }
+      },
+      "content": "",
+      "reasoningHead": "The user wants exactly 3 tool calls. But the task requires: select product, set qty to 2, fill addr, check checkbox, submit. That's 5 actions minimum. But they ask for exactly 3 tool calls.\n\nHmm. Let's think: we need to batch independent calls in same block. \"请在本响应中直接输出恰好 3 个工具调用（按应执行顺序）\" — exactly 3 tool calls. Tools available: type_text, select_option, check_box, click_element. No snapshot tool anyway.\n\nCan we do it in 3 calls? We need select product, qty=2, addr, checkbox, submit. Actually ty",
+      "reasoningLen": 1576,
+      "marks": [
+        {
+          "label": "start",
+          "at": 1798438741164
+        },
+        {
+          "label": "headers",
+          "at": 1798438741555
+        },
+        {
+          "label": "firstAny",
+          "at": 1798438741556
+        },
+        {
+          "label": "firstReasoning",
+          "at": 1798438741556
+        },
+        {
+          "label": "firstTool",
+          "at": 1798438743980
+        }
+      ]
+    }
+  ]
+}

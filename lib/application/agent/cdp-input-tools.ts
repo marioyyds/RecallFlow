@@ -32,6 +32,7 @@ import type { CdpInputDeps } from './tool-deps.ts';
 export async function clickElement(deps: CdpInputDeps, args: Record<string, unknown>) {
   const ctx = deps.ctx;
   const contentRes = await deps.executePageTool(ctx.tabId, 'click', args, ctx);
+  if (args.browseIdentity) return contentRes || { ok: false, result: '点击未确认' };
   const target = await deps.resolveTarget(ctx.tabId, args);
   if (target && contentRes && contentRes.ok !== false) deps.rememberTarget(ctx, target);
   const clickFrame = deps.frameIdFromArgs(args);

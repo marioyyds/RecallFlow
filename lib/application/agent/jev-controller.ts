@@ -33,6 +33,12 @@ import { INTENTS } from './intent-router.ts';
 import { FAST_EDGE_TOOLS, isReadOnlyTool } from './action-lanes.ts';
 import { isRiskyTargetLabel, isHintTargetLabel } from './action-risk.ts';
 import { JEV_SETTINGS_DEFAULTS } from '../../shared/settings.ts';
+import { evaluateSnapshotLease } from './snapshot-lease.ts';
+import { toJevImageInput } from './jev-image.ts';
+import {
+  captureJevDecisionImage,
+  type JevDecisionImageResult,
+} from './tools.ts';
 import { activePlanStep, planStepKey } from './plan-contract.ts';
 import {
   writeJevDiagnostic,
@@ -53,6 +59,23 @@ export type JevFastRunResult =
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * JEV 决策用的页面文本：只取**当前快照**里的可见文本。
+ *
+ * 不能用 `lastReadFullText`（上一次读页留下的全文）冒充当前页面：
+ * 页面导航/切换后它可能已经过期，还会把 12000 字符的旧正文塞进本应很轻的
+ * 快路请求。JEV 的动作空间本来就有 READ_PAGE（"supplied text is incomplete"
+ * 时主动读页），所以文本不够时应让它选择读页，而不是喂旧全文。
+ * 只有连快照都没有（极少见）时才退回任务初始的页面文本。
+ */
+export function jevDecisionPageText(ctx: any): string {
+  const snapshot = ctx && ctx.lastSnapshot;
+  if (snapshot && typeof snapshot === 'object') {
+    return String(snapshot.text || '').trim();
+  }
+  return String((ctx && ctx.page) || '').trim();
 }
 
 // 结构匹配层级的稳定排序：full 优先，其次 static，最后 name。
@@ -110,6 +133,8 @@ export class JevFastController {
   private readonly callSystemOne: typeof callJevSystemOne;
   private readonly writeDiagnostic: typeof writeJevDiagnostic;
   private readonly loadGraph: typeof loadTraceGraph;
+  private readonly captureImage: typeof captureJevDecisionImage;
+  private imageCache: { key: string; dataUrl?: string } | null = null;
   private blockedRoute: { key: string; reason: string; toolCalls: number; at: number } | null = null;
   private lastHandoffNotice: { key: string; reason: string; toolCalls: number } | null = null;
   // 上一次让位时的「只读证据」。下一次快路尝试只有在慢思考做了**会改变页面**的动作
@@ -134,7 +159,8 @@ export class JevFastController {
     signal: AbortSignal,
     callSystemOne: typeof callJevSystemOne = callJevSystemOne,
     writeDiagnostic: typeof writeJevDiagnostic = writeJevDiagnostic,
-    loadGraph: typeof loadTraceGraph = loadTraceGraph
+    loadGraph: typeof loadTraceGraph = loadTraceGraph,
+    captureImage: typeof captureJevDecisionImage = captureJevDecisionImage
   ) {
     this.state = state;
     this.pipeline = pipeline;
@@ -142,6 +168,7 @@ export class JevFastController {
     this.callSystemOne = callSystemOne;
     this.writeDiagnostic = writeDiagnostic;
     this.loadGraph = loadGraph;
+    this.captureImage = captureImage;
   }
 
   private syncPlanContract(): ReturnType<typeof activePlanStep> {
@@ -371,6 +398,8 @@ export class JevFastController {
     iter: number,
     persist: (extra: Record<string, unknown>) => Promise<unknown>
   ): Promise<JevFastRunResult> {
+    // 新一次快路机会不沿用上一轮截图；同一轮内 edge→operation 回退可复用。
+    this.imageCache = null;
     if (!this.canAttempt()) return { kind: 'skipped', reason: 'not-due' };
     if (
       this.handoffStreak.count >= 2 &&
@@ -391,14 +420,33 @@ export class JevFastController {
       return { kind: 'skipped', reason: gate };
     }
     const failuresBeforeObservation = this.state.failedToolNames.length;
-    const initial = await this.observePage(iter, persist);
-    if (initial.kind === 'cancelled') return initial;
-    if (
-      initial.kind !== 'continue' ||
-      this.state.failedToolNames.length > failuresBeforeObservation
-    ) {
-      this.appendBlocked(iter, 'observation-failed', '无法取得执行前的页面快照');
-      return { kind: 'skipped', reason: 'observation-failed' };
+    // 刚拍到的页面快照（上一步工具结果 / 上轮回调）只要还新鲜、且之后没有可能改页面的
+    // 工具执行，就直接复用；否则照旧 observe 一次。URL 不一致/过期/无时间戳都会重拍。
+    const lease = evaluateSnapshotLease({
+      snapshot: this.state.ctx.lastSnapshot,
+      snapshotAt: this.state.ctx.lastSnapshotAt,
+      mutationAt: this.state.ctx.lastMutationAt,
+      currentUrl: this.state.ctx.pageUrl,
+      now: Date.now(),
+      leaseMs: this.state.settings?.jev?.snapshotLeaseMs,
+    });
+    if (lease.usable) {
+      this.state.trace({
+        phase: 'jev-snapshot-reuse',
+        iter,
+        ageMs: lease.ageMs,
+        leaseMs: lease.leaseMs,
+      });
+    } else {
+      const initial = await this.observePage(iter, persist);
+      if (initial.kind === 'cancelled') return initial;
+      if (
+        initial.kind !== 'continue' ||
+        this.state.failedToolNames.length > failuresBeforeObservation
+      ) {
+        this.appendBlocked(iter, 'observation-failed', '无法取得执行前的页面快照');
+        return { kind: 'skipped', reason: 'observation-failed' };
+      }
     }
 
     const decisions: JevFastDecision[] = [];
@@ -464,6 +512,7 @@ export class JevFastController {
     const fallback = options.fallback === true;
     const beforeFingerprint = String(this.state.ctx.lastSnapshot?.fingerprint || '');
     const beforeSnapshot = this.state.ctx.lastSnapshot as any;
+    const image = await this.decisionImage(iter);
     const bundle = buildJevFastRequest(settings, {
       intent: this.state.intent,
       phase,
@@ -471,13 +520,14 @@ export class JevFastController {
       selectedText: this.state.selectedText,
       pageUrl: this.state.ctx.pageUrl,
       pageTitle: this.state.ctx.pageTitle,
-      pageText: this.state.ctx.lastReadFullText || this.state.ctx.lastEvidence || this.state.ctx.page,
+      pageText: jevDecisionPageText(this.state.ctx),
       snapshot: this.state.ctx.lastSnapshot,
       recentTools: this.state.ranToolNames,
       plan: this.state.ctx.plan,
       planVersion: this.state.ctx.planVersion,
       leaseRemaining: this.planLeaseRemaining(),
       actionMemory: this.state.jevLoop.actionMemory,
+      image,
     });
     this.recordDiagnostic({
       state: 'deciding',
@@ -991,6 +1041,7 @@ export class JevFastController {
       return fallback;
     }
 
+    const image = await this.decisionImage(iter);
     const bundle = buildJevEdgeRequest(settings.jev, {
       intent: this.state.intent,
       goal: this.state.detected.sourceText || this.state.instruction,
@@ -1004,6 +1055,7 @@ export class JevFastController {
       planStep: planStep?.text,
       successPredicate: planStep?.successPredicate,
       actionMemory: this.state.jevLoop.actionMemory,
+      image,
     });
     const startedAt = Date.now();
     let response: JevSystemOneResponse;
@@ -1330,6 +1382,69 @@ export class JevFastController {
       lane: 'fast',
       ...(options.skipApproval ? { skipApproval: true } : {}),
     }, iter, persist);
+  }
+
+  /**
+   * 可选截图输入：仅当 JEV.imageInput 显式开启时截当前视口，按页面观察键缓存，
+   * 供同一轮 edge→operation 回退复用。截图失败/超时/非法只记 trace，不阻塞决策，
+   * 请求继续以纯文本送出（快速通道不能被可选增强项拖垮）。
+   */
+  private async decisionImage(iter: number): Promise<string | undefined> {
+    if (this.state.settings?.jev?.imageInput !== true) return undefined;
+    const ctx: any = this.state.ctx;
+    const key = [
+      String(ctx.pageUrl || ''),
+      String(ctx.tabId == null ? '' : ctx.tabId),
+      String(ctx.lastSnapshotAt || 0),
+      String(ctx.lastSnapshot?.fingerprint || ''),
+    ].join('|');
+    if (this.imageCache && this.imageCache.key === key) return this.imageCache.dataUrl;
+    const startedAt = Date.now();
+    let result: JevDecisionImageResult | null = null;
+    try {
+      result = await this.captureImage(ctx);
+    } catch (error: any) {
+      result = {
+        ok: false,
+        ms: Date.now() - startedAt,
+        reason: String((error && error.message) || error),
+      };
+    }
+    let dataUrl: string | undefined;
+    if (result && result.ok) {
+      const image = toJevImageInput(result.dataUrl);
+      if (image) {
+        dataUrl = image.url;
+        this.state.trace({
+          phase: 'jev-image',
+          iter,
+          ok: true,
+          bytes: Number(result.bytes) || 0,
+          ms: Number(result.ms) || 0,
+          format: String(result.format || ''),
+          degraded: result.degraded === true,
+        });
+      } else {
+        this.state.trace({
+          phase: 'jev-image',
+          iter,
+          ok: false,
+          ms: Number(result.ms) || 0,
+          reason: 'invalid-image-data-url',
+        });
+      }
+    } else {
+      this.state.trace({
+        phase: 'jev-image',
+        iter,
+        ok: false,
+        ms: Number(result && result.ms) || 0,
+        reason: (result && result.reason) || 'capture-failed',
+        timedOut: Boolean(result && result.timedOut),
+      });
+    }
+    this.imageCache = { key, dataUrl };
+    return dataUrl;
   }
 
   private async observePage(

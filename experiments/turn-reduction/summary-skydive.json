@@ -1,0 +1,133 @@
+{
+  "generatedAt": "2026-12-28T06:47:05.353Z",
+  "baseline": [
+    {
+      "task": "checkout",
+      "source": "experiments/turn-reduction/results/real-checkout-k1.json",
+      "success": true,
+      "llmCalls": 10,
+      "totalMsToDone": 21225,
+      "timeToSuccessMs": 21228,
+      "promptTokens": 194702,
+      "completionTokens": 1864
+    },
+    {
+      "task": "search",
+      "source": "experiments/turn-reduction/results/real-search-k1.json",
+      "success": true,
+      "llmCalls": 15,
+      "totalMsToDone": 26649,
+      "timeToSuccessMs": 26650,
+      "promptTokens": 294507,
+      "completionTokens": 3874
+    }
+  ],
+  "treatment": [
+    {
+      "task": "checkout",
+      "maxActions": 1,
+      "source": "experiments/turn-reduction/results/skydive-loop-checkout-k1.json",
+      "n": 3,
+      "success": 3,
+      "terminal": 3,
+      "medianLlmCalls": 6,
+      "medianTimeToSuccessMs": 4150,
+      "medianTimeToDoneMs": 4817,
+      "medianTotalMs": 4817,
+      "medianPromptTokens": 2842,
+      "medianCompletionTokens": 74,
+      "totalErrors": 0
+    },
+    {
+      "task": "checkout",
+      "maxActions": 4,
+      "source": "experiments/turn-reduction/results/skydive-loop-checkout-k4.json",
+      "n": 3,
+      "success": 3,
+      "terminal": 3,
+      "medianLlmCalls": 2,
+      "medianTimeToSuccessMs": 1651,
+      "medianTimeToDoneMs": 1651,
+      "medianTotalMs": 1651,
+      "medianPromptTokens": 929,
+      "medianCompletionTokens": 46,
+      "totalErrors": 0
+    },
+    {
+      "task": "search",
+      "maxActions": 1,
+      "source": "experiments/turn-reduction/results/skydive-loop-search-k1.json",
+      "n": 3,
+      "success": 3,
+      "terminal": 3,
+      "medianLlmCalls": 3,
+      "medianTimeToSuccessMs": 1496,
+      "medianTimeToDoneMs": 2323,
+      "medianTotalMs": 2323,
+      "medianPromptTokens": 1008,
+      "medianCompletionTokens": 69,
+      "totalErrors": 0
+    },
+    {
+      "task": "search",
+      "maxActions": 4,
+      "source": "experiments/turn-reduction/results/skydive-loop-search-k4.json",
+      "n": 3,
+      "success": 3,
+      "terminal": 3,
+      "medianLlmCalls": 2,
+      "medianTimeToSuccessMs": 865,
+      "medianTimeToDoneMs": 2398,
+      "medianTotalMs": 2398,
+      "medianPromptTokens": 687,
+      "medianCompletionTokens": 64,
+      "totalErrors": 0
+    }
+  ],
+  "compactProbe": [
+    {
+      "k": 1,
+      "n": 4,
+      "allCorrect": true,
+      "medianTotalMs": 468,
+      "minTotalMs": 353,
+      "maxTotalMs": 506,
+      "medianFirstContentMs": 366.5,
+      "medianCompletionTokens": 9,
+      "medianReasoningLength": 0
+    },
+    {
+      "k": 2,
+      "n": 4,
+      "allCorrect": true,
+      "medianTotalMs": 818,
+      "minTotalMs": 522,
+      "maxTotalMs": 1238,
+      "medianFirstContentMs": 674,
+      "medianCompletionTokens": 17,
+      "medianReasoningLength": 0
+    },
+    {
+      "k": 3,
+      "n": 4,
+      "allCorrect": true,
+      "medianTotalMs": 494.5,
+      "minTotalMs": 466,
+      "maxTotalMs": 1057,
+      "medianFirstContentMs": 323,
+      "medianCompletionTokens": 30,
+      "medianReasoningLength": 0
+    },
+    {
+      "k": 4,
+      "n": 4,
+      "allCorrect": true,
+      "medianTotalMs": 674.5,
+      "minTotalMs": 548,
+      "maxTotalMs": 986,
+      "medianFirstContentMs": 455,
+      "medianCompletionTokens": 35,
+      "medianReasoningLength": 0
+    }
+  ]
+}

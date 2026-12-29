@@ -368,11 +368,12 @@ export const TOOL_SCHEMAS = [
     type: 'function',
     function: {
       name: 'type_text',
-      description: '向当前网页的 input、textarea 或 contenteditable 元素输入文本。优先使用 DOM 快照中的 ref；默认追加文本，clearFirst=true 时先清空。**value 是要输入的文本，text 是用于定位元素的文本片段（find by text），两者语义不同，不要混用。** 输入后回读；富文本/多行自动降级；不一致时 ok:false（partial:true），不要假设已写入。',
+      description: '向当前网页的 input、textarea 或 contenteditable 元素输入文本。优先使用 DOM 快照中的 ref；默认追加文本，clearFirst=true 时先清空。**value 是要输入的文本，text 是用于定位元素的文本片段（find by text），两者语义不同，不要混用。** 输入后回读；富文本/多行自动降级；不一致时 ok:false（partial:true），不要假设已写入。需要撰写字段内容且设置里已启用「文本生成模型」时，可令 value 传空字符串占位、用 generate 写清生成要求（由独立小文本模型生成 value 后再执行本工具，仍走审批与回读）；未启用时直接把要写入的文本放进 value，不要使用 generate。',
       parameters: {
         type: 'object',
         properties: {
-          value: { type: 'string', description: '要输入的文本内容（负载）。传空字符串表示只清空、不输入新内容（需配合 clearFirst=true）。' },
+          value: { type: 'string', description: '要输入的文本内容（负载）。传空字符串表示只清空、不输入新内容（需配合 clearFirst=true）；使用 generate 时传空字符串作占位。' },
+          generate: { type: 'string', description: '可选：需要根据用户任务撰写/生成字段文本时，写清生成要求（如语言、长度、风格）。仅在设置启用「文本生成模型」时有效；系统先生成 value 再执行 type_text。未启用时请直接提供 value，不要传本字段。' },
           ref: { type: 'string', description: '快照中的元素引用（如 rf-3），优先级最高' },
           selector: { type: 'string', description: 'CSS 选择器，穿透开放 shadow root' },
           text: { type: 'string', description: '按文本片段定位目标元素（不是输入内容）' },

@@ -212,6 +212,10 @@ const KEYWORD_RULES = [
       /(去掉广告|去除广告|屏蔽广告|拦截广告|广告拦截)/,
       /(去掉|去除|移除|屏蔽|隐藏).{0,8}(广告|推广|弹窗)/,
       /(广告|推广|弹窗).{0,8}(去掉|去除|移除|屏蔽|隐藏)/,
+      // 票务/预订/行程查询：普通自然语言也应进入浏览器运行时，而不是被当成
+      // 低置信度对话或研究任务（"查询明天成都飞上海的机票" 曾落到 chat_task）。
+      /(机票|航班|火车票|高铁票|动车票|车次|船票|酒店|民宿|门票|预订|订票|值机)/,
+      /(查询|查看|查一下|帮我查|看看).{0,12}(机票|航班|火车|高铁|动车|车次|船票|酒店|民宿|门票|票价)/,
     ],
   },
   {
@@ -421,6 +425,10 @@ const LLM_INTENT_MAP: Record<string, any> = Object.freeze({
  */
 export async function resolveIntentForAgent(instruction: string, history: any, settings: any, opts: Record<string, any> = {}, signal: AbortSignal) {
   const detected = detectIntent(instruction, history, opts);
+  if (/^\/(?:fast(?:-ai)?|browse(?:-ai|-jev)?)(?:\s|$)/.test(instruction.trim())) {
+    return Object.assign(detected, { intent: INTENTS.BROWSER, confidence: 'high',
+      label: INTENT_DEFS[INTENTS.BROWSER].label, reason: '显式浏览器指令，跳过模型分类' });
+  }
   if (detected.viaContinuation) return detected;
   if (PURE_CHITCHAT_RE.test(String(instruction || '').trim())) {
     return Object.assign(detected, {

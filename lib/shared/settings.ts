@@ -39,10 +39,13 @@ export const JEV_SETTINGS_DEFAULTS = Object.freeze({
   maxRetries: 1,
   schemaVersion: 'jev.recallflow.v1',
   shadowMode: true,
+  imageInput: false,
   maxAttemptsPerRun: 36,
   maxConsecutiveActions: 12,
   maxRepeatedActionsWithoutProgress: 3,
   maxElementCandidates: 40,
+  /** 快路复用刚拍到的页面快照的新鲜租约（毫秒）；0 表示每次进来都重新观察。 */
+  snapshotLeaseMs: 300,
   minEdgeConfidence: 0.8,
   // Operation fallback thresholds. They only apply when there is no edge
   // candidate (fresh site): the CLICK branch floor and the selected-target floor
@@ -63,10 +66,14 @@ export interface JevSettings {
   maxRetries: number;
   schemaVersion: string;
   shadowMode: boolean;
+  /** 可选：决策时附加当前视口截图（数据只发给 JEV 端点，失败自动回退纯文本）。 */
+  imageInput: boolean;
   maxAttemptsPerRun: number;
   maxConsecutiveActions: number;
   maxRepeatedActionsWithoutProgress: number;
   maxElementCandidates: number;
+  /** 快路复用刚拍到的页面快照的新鲜租约（毫秒）；0 关闭复用。 */
+  snapshotLeaseMs: number;
   /** TraceGraph edge 选择的唯一 confidence 门限。 */
   minEdgeConfidence: number;
   /** @deprecated 非 TraceGraph 兼容 operation head 使用，设置页不展示。 */
@@ -99,6 +106,32 @@ export const TRACE_GRAPH_SETTINGS_DEFAULTS: Readonly<TraceGraphSettings> = Objec
   ttlMs: 30 * 60 * 1000,
 });
 
+/**
+ * 独立的小文本生成模型通道：只用于 type_text 的 generate 指令生成写入值，
+ * 不参与决策、规划、校验。enabled 默认启用且地址/Key/模型留空时在运行时
+ * 沿用主聊天模型配置（见 text-model.ts 的 resolveTextModelConfig）；用户显式
+ * 关闭（enabled=false）时才禁用 generate。这样未单独设置时默认用大模型。
+ */
+export const TEXT_MODEL_SETTINGS_DEFAULTS = Object.freeze({
+  enabled: true,
+  baseUrl: '',
+  apiKey: '',
+  model: '',
+  requestTimeoutMs: 15000,
+  maxRetries: 1,
+  maxTokens: 1200,
+});
+
+export interface TextModelSettings {
+  enabled: boolean;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  requestTimeoutMs: number;
+  maxRetries: number;
+  maxTokens: number;
+}
+
 export const AI_SETTINGS_DEFAULTS = {
   apiKey: '',
   model: 'deepseek-flash',
@@ -124,6 +157,9 @@ export const AI_SETTINGS_DEFAULTS = {
   // 浏览器级输入层（chrome.debugger/CDP）：可信事件、跨域 iframe、canvas、富文本、
   // 页面世界执行。默认开启；内容脚本合成事件失败时作为降级通道。
   cdpEnabled: true,
+  // 默认浏览器运行时 v2：普通自然语言浏览器任务走统一调度器（本地规则 →
+  // 已验证路径 → 紧凑模型 → 必要时慢模型）。设为 false 回滚到原慢循环。
+  browserRuntimeV2: true,
   // 站点记忆：按域名记住可用的元素选择器与成功动作，减少重复探索。
   siteMemoryEnabled: true,
   // 站点信任：这些 origin 上的写操作不再逐次确认（用户脚本/技能写入等高风险工具仍逐次确认）。
@@ -147,6 +183,7 @@ export const AI_SETTINGS_DEFAULTS = {
   // 要收紧就在「设置页 → 桥接 Token」和 server 的 RECALLFLOW_BRIDGE_TOKEN 里同时换成长随机串。
   bridgeToken: 'recallflow-local-bridge-v1',
   jev: JEV_SETTINGS_DEFAULTS as JevSettings,
+  textModel: TEXT_MODEL_SETTINGS_DEFAULTS as TextModelSettings,
   traceGraph: TRACE_GRAPH_SETTINGS_DEFAULTS as TraceGraphSettings,
 };
 
@@ -257,6 +294,7 @@ export function mergeJevSettings(saved: unknown): JevSettings {
       : JEV_SETTINGS_DEFAULTS.maxRetries,
     schemaVersion: stringValue('schemaVersion', JEV_SETTINGS_DEFAULTS.schemaVersion),
     shadowMode: raw.shadowMode !== false,
+    imageInput: raw.imageInput === true,
     maxAttemptsPerRun: boundedInteger('maxAttemptsPerRun', 1, 200),
     maxConsecutiveActions: boundedInteger('maxConsecutiveActions', 1, 50),
     maxRepeatedActionsWithoutProgress: boundedInteger(
@@ -265,12 +303,42 @@ export function mergeJevSettings(saved: unknown): JevSettings {
       10
     ),
     maxElementCandidates: boundedInteger('maxElementCandidates', 5, 100),
+    snapshotLeaseMs: boundedInteger('snapshotLeaseMs', 0, 2000),
     minEdgeConfidence,
     minReadConfidence: boundedProbability('minReadConfidence'),
     minActionConfidence: boundedProbability('minActionConfidence'),
     minClickConfidence: boundedProbability('minClickConfidence'),
     minWaitConfidence: boundedProbability('minWaitConfidence'),
     minTargetOperationConfidence: boundedProbability('minTargetOperationConfidence'),
+  };
+}
+
+/** 合并/归一化独立文本模型配置；数值与字符串输入都按安全范围收敛。 */
+export function mergeTextModelSettings(saved: unknown): TextModelSettings {
+  const raw = saved && typeof saved === 'object' && !Array.isArray(saved)
+    ? saved as Record<string, unknown>
+    : {};
+  const str = (key: keyof TextModelSettings, fallback: string) => {
+    const value = raw[key];
+    return typeof value === 'string' ? value.trim() : fallback;
+  };
+  const timeout = Number(raw.requestTimeoutMs);
+  const retries = Number(raw.maxRetries);
+  const maxTokens = Number(raw.maxTokens);
+  return {
+    enabled: raw.enabled !== false,
+    baseUrl: str('baseUrl', TEXT_MODEL_SETTINGS_DEFAULTS.baseUrl).replace(/\/+$/, ''),
+    apiKey: str('apiKey', TEXT_MODEL_SETTINGS_DEFAULTS.apiKey),
+    model: str('model', TEXT_MODEL_SETTINGS_DEFAULTS.model),
+    requestTimeoutMs: Number.isFinite(timeout) && timeout >= 1000
+      ? Math.min(Math.floor(timeout), 60000)
+      : TEXT_MODEL_SETTINGS_DEFAULTS.requestTimeoutMs,
+    maxRetries: Number.isFinite(retries) && retries >= 0
+      ? Math.min(Math.floor(retries), 3)
+      : TEXT_MODEL_SETTINGS_DEFAULTS.maxRetries,
+    maxTokens: Number.isFinite(maxTokens) && maxTokens >= 32
+      ? Math.min(Math.floor(maxTokens), 8192)
+      : TEXT_MODEL_SETTINGS_DEFAULTS.maxTokens,
   };
 }
 
@@ -330,6 +398,15 @@ export async function updateAISettings(patch?: Record<string, unknown>): Promise
       : {};
     next.jev = mergeJevSettings(Object.assign({}, current, incoming));
   }
+  if (patch && Object.prototype.hasOwnProperty.call(patch, 'textModel')) {
+    const current = saved && typeof saved === 'object' && saved.textModel && typeof saved.textModel === 'object'
+      ? saved.textModel
+      : {};
+    const incoming = patch.textModel && typeof patch.textModel === 'object' && !Array.isArray(patch.textModel)
+      ? patch.textModel
+      : {};
+    next.textModel = mergeTextModelSettings(Object.assign({}, current, incoming));
+  }
   if (patch && Object.prototype.hasOwnProperty.call(patch, 'traceGraph')) {
     const current = saved && typeof saved === 'object' && saved.traceGraph && typeof saved.traceGraph === 'object'
       ? saved.traceGraph
@@ -348,6 +425,7 @@ export async function getAISettings(): Promise<AISettings> {
   const saved = (d[AI_SETTINGS_KEY] || {}) as Record<string, unknown>;
   const merged = Object.assign({}, AI_SETTINGS_DEFAULTS, saved) as AISettings;
   merged.jev = mergeJevSettings(saved.jev);
+  merged.textModel = mergeTextModelSettings(saved.textModel);
   merged.traceGraph = mergeTraceGraphSettings(saved.traceGraph);
   // 新版本新增的默认快捷指令会合并进已有用户设置：保留用户自定义项与顺序，去重后补齐新增项。
   if (Array.isArray(saved.quickPrompts)) {

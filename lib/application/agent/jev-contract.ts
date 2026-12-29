@@ -43,8 +43,16 @@ export type JevQuestion =
 export interface JevAsset {
   type: 'image';
   format: 'png' | 'jpg' | 'jpeg';
+  url?: string;
   data_base64?: string;
   part?: string;
+}
+
+/** Qianwen/TypeSafe System One 的共享图片简写（image 字段可省略 type）。 */
+export interface JevImageReference {
+  type?: 'image';
+  url?: string;
+  data_base64?: string;
 }
 
 export interface JevSystemOneRequest {
@@ -52,6 +60,9 @@ export interface JevSystemOneRequest {
   state: string | Record<string, unknown> | unknown[];
   questions: Record<string, JevQuestion>;
   assets?: Record<string, JevAsset>;
+  /** 一张图共享给本次请求的全部问题；RecallFlow 仅发送当前视口截图 data URL。 */
+  image?: JevImageReference;
+  images?: JevImageReference[];
 }
 
 export interface JevNoulAnswer {

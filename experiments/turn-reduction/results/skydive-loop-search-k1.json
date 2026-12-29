@@ -1,0 +1,313 @@
+{
+  "generatedAt": "2026-12-28T06:46:14.847Z",
+  "task": "search",
+  "maxActions": 1,
+  "maxTokens": 260,
+  "withThinkingOff": true,
+  "reps": 3,
+  "results": [
+    {
+      "generatedAt": "2026-12-28T06:46:09.260Z",
+      "task": "search",
+      "maxActions": 1,
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "rep": 0,
+      "startedAt": 1798440366881,
+      "success": true,
+      "terminal": true,
+      "timeToSuccessMs": 1534,
+      "timeToDoneMs": 2379,
+      "totalMs": 2379,
+      "stepCount": 3,
+      "llmCalls": 3,
+      "totalPromptTokens": 1008,
+      "totalCompletionTokens": 69,
+      "lastCommandError": null,
+      "steps": [
+        {
+          "step": 1,
+          "startedAt": 1798440366892,
+          "modelMs": 481,
+          "firstContentMs": 386,
+          "finishReason": "stop",
+          "promptTokens": 313,
+          "completionTokens": 13,
+          "reasoningLength": 0,
+          "observationChars": 139,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "fill",
+              "selector": "#site-search",
+              "value": "咖啡",
+              "raw": "fill|#site-search|咖啡",
+              "receivedAtMs": 425,
+              "executedAtMs": 461,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [
+            "click|#go"
+          ],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "fill|#site-search|咖啡\nclick|#go"
+        },
+        {
+          "step": 2,
+          "startedAt": 1798440367632,
+          "modelMs": 507,
+          "firstContentMs": 431,
+          "finishReason": "stop",
+          "promptTokens": 321,
+          "completionTokens": 5,
+          "reasoningLength": 0,
+          "observationChars": 141,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "click",
+              "selector": "#go",
+              "value": "",
+              "raw": "click|#go",
+              "receivedAtMs": 507,
+              "executedAtMs": 529,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": true,
+          "errors": [],
+          "contentHead": "click|#go"
+        },
+        {
+          "step": 3,
+          "startedAt": 1798440368416,
+          "modelMs": 579,
+          "firstContentMs": 288,
+          "finishReason": "stop",
+          "promptTokens": 374,
+          "completionTokens": 51,
+          "reasoningLength": 0,
+          "observationChars": 202,
+          "commands": [],
+          "ignoredLines": [],
+          "done": true,
+          "doneText": "前三条结果：1. 哥伦比亚 慧兰 水洗 ￥88；2. 埃塞俄比亚 耶加雪菲 ￥108；3. 【广告】咖啡器具大促 ￥9.9",
+          "success": true,
+          "errors": [],
+          "contentHead": "done|前三条结果：1. 哥伦比亚 慧兰 水洗 ￥88；2. 埃塞俄比亚 耶加雪菲 ￥108；3. 【广告】咖啡器具大促 ￥9.9"
+        }
+      ]
+    },
+    {
+      "generatedAt": "2026-12-28T06:46:12.064Z",
+      "task": "search",
+      "maxActions": 1,
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "rep": 1,
+      "startedAt": 1798440369741,
+      "success": true,
+      "terminal": true,
+      "timeToSuccessMs": 1496,
+      "timeToDoneMs": 2323,
+      "totalMs": 2323,
+      "stepCount": 3,
+      "llmCalls": 3,
+      "totalPromptTokens": 1008,
+      "totalCompletionTokens": 69,
+      "lastCommandError": null,
+      "steps": [
+        {
+          "step": 1,
+          "startedAt": 1798440369746,
+          "modelMs": 506,
+          "firstContentMs": 407,
+          "finishReason": "stop",
+          "promptTokens": 313,
+          "completionTokens": 13,
+          "reasoningLength": 0,
+          "observationChars": 139,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "fill",
+              "selector": "#site-search",
+              "value": "咖啡",
+              "raw": "fill|#site-search|咖啡",
+              "receivedAtMs": 504,
+              "executedAtMs": 530,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [
+            "click|#go"
+          ],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "fill|#site-search|咖啡\nclick|#go"
+        },
+        {
+          "step": 2,
+          "startedAt": 1798440370538,
+          "modelMs": 414,
+          "firstContentMs": 337,
+          "finishReason": "stop",
+          "promptTokens": 321,
+          "completionTokens": 5,
+          "reasoningLength": 0,
+          "observationChars": 141,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "click",
+              "selector": "#go",
+              "value": "",
+              "raw": "click|#go",
+              "receivedAtMs": 414,
+              "executedAtMs": 439,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": true,
+          "errors": [],
+          "contentHead": "click|#go"
+        },
+        {
+          "step": 3,
+          "startedAt": 1798440371239,
+          "modelMs": 569,
+          "firstContentMs": 333,
+          "finishReason": "stop",
+          "promptTokens": 374,
+          "completionTokens": 51,
+          "reasoningLength": 0,
+          "observationChars": 202,
+          "commands": [],
+          "ignoredLines": [],
+          "done": true,
+          "doneText": "前三条结果：1. 哥伦比亚 慧兰 水洗 ￥88；2. 埃塞俄比亚 耶加雪菲 ￥108；3. 【广告】咖啡器具大促 ￥9.9",
+          "success": true,
+          "errors": [],
+          "contentHead": "done|前三条结果：1. 哥伦比亚 慧兰 水洗 ￥88；2. 埃塞俄比亚 耶加雪菲 ￥108；3. 【广告】咖啡器具大促 ￥9.9"
+        }
+      ]
+    },
+    {
+      "generatedAt": "2026-12-28T06:46:14.843Z",
+      "task": "search",
+      "maxActions": 1,
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "rep": 2,
+      "startedAt": 1798440372562,
+      "success": true,
+      "terminal": true,
+      "timeToSuccessMs": 1456,
+      "timeToDoneMs": 2281,
+      "totalMs": 2281,
+      "stepCount": 3,
+      "llmCalls": 3,
+      "totalPromptTokens": 1008,
+      "totalCompletionTokens": 69,
+      "lastCommandError": null,
+      "steps": [
+        {
+          "step": 1,
+          "startedAt": 1798440372567,
+          "modelMs": 485,
+          "firstContentMs": 371,
+          "finishReason": "stop",
+          "promptTokens": 313,
+          "completionTokens": 13,
+          "reasoningLength": 0,
+          "observationChars": 139,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "fill",
+              "selector": "#site-search",
+              "value": "咖啡",
+              "raw": "fill|#site-search|咖啡",
+              "receivedAtMs": 443,
+              "executedAtMs": 474,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [
+            "click|#go"
+          ],
+          "done": false,
+          "doneText": "",
+          "success": false,
+          "errors": [],
+          "contentHead": "fill|#site-search|咖啡\nclick|#go"
+        },
+        {
+          "step": 2,
+          "startedAt": 1798440373315,
+          "modelMs": 423,
+          "firstContentMs": 404,
+          "finishReason": "stop",
+          "promptTokens": 321,
+          "completionTokens": 5,
+          "reasoningLength": 0,
+          "observationChars": 141,
+          "commands": [
+            {
+              "index": 1,
+              "cmd": "click",
+              "selector": "#go",
+              "value": "",
+              "raw": "click|#go",
+              "receivedAtMs": 423,
+              "executedAtMs": 444,
+              "result": "ok",
+              "error": null
+            }
+          ],
+          "ignoredLines": [],
+          "done": false,
+          "doneText": "",
+          "success": true,
+          "errors": [],
+          "contentHead": "click|#go"
+        },
+        {
+          "step": 3,
+          "startedAt": 1798440374019,
+          "modelMs": 572,
+          "firstContentMs": 329,
+          "finishReason": "stop",
+          "promptTokens": 374,
+          "completionTokens": 51,
+          "reasoningLength": 0,
+          "observationChars": 202,
+          "commands": [],
+          "ignoredLines": [],
+          "done": true,
+          "doneText": "前三条结果：1. 哥伦比亚 慧兰 水洗 ￥88；2. 埃塞俄比亚 耶加雪菲 ￥108；3. 【广告】咖啡器具大促 ￥9.9",
+          "success": true,
+          "errors": [],
+          "contentHead": "done|前三条结果：1. 哥伦比亚 慧兰 水洗 ￥88；2. 埃塞俄比亚 耶加雪菲 ￥108；3. 【广告】咖啡器具大促 ￥9.9"
+        }
+      ]
+    }
+  ]
+}

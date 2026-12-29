@@ -1,0 +1,2732 @@
+{
+  "generatedAt": "2026-12-28T04:11:31.445Z",
+  "tasks": [
+    "checkout"
+  ],
+  "delays": [
+    0,
+    1000,
+    3000
+  ],
+  "ks": [
+    "1",
+    "2",
+    "3",
+    "6"
+  ],
+  "reps": 2,
+  "results": [
+    {
+      "task": "checkout",
+      "k": 1,
+      "actionCount": 6,
+      "delayMs": 0,
+      "rep": 0,
+      "runId": "r1",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430807860,
+      "successAt": 1798430812204,
+      "finalAt": 1798430812640,
+      "timeToSuccessMs": 4344,
+      "timeToFinalMs": 4780,
+      "totalMs": 4780,
+      "llmRequests": 7,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 7,
+      "completedRequestCounts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "delaySumMs": 0,
+      "intentDelayMs": 0,
+      "agentDelayMs": 0,
+      "requestLog": [
+        {
+          "at": 1798430808193,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430808194
+        },
+        {
+          "at": 1798430808385,
+          "kind": "agent",
+          "completedBefore": 1,
+          "messageCount": 4,
+          "toolMessageCount": 1,
+          "roleTail": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 1,
+          "respondedAt": 1798430808389
+        },
+        {
+          "at": 1798430808677,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 6,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798430808680
+        },
+        {
+          "at": 1798430808972,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 8,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798430808975
+        },
+        {
+          "at": 1798430809098,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 10,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798430809099
+        },
+        {
+          "at": 1798430812511,
+          "kind": "agent",
+          "completedBefore": 5,
+          "messageCount": 12,
+          "toolMessageCount": 5,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 5,
+          "respondedAt": 1798430812514
+        },
+        {
+          "at": 1798430812526,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 14,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430812529
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 1,
+      "actionCount": 6,
+      "delayMs": 0,
+      "rep": 1,
+      "runId": "r2",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430814523,
+      "successAt": 1798430818847,
+      "finalAt": 1798430819286,
+      "timeToSuccessMs": 4324,
+      "timeToFinalMs": 4763,
+      "totalMs": 4763,
+      "llmRequests": 7,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 7,
+      "completedRequestCounts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "delaySumMs": 0,
+      "intentDelayMs": 0,
+      "agentDelayMs": 0,
+      "requestLog": [
+        {
+          "at": 1798430814825,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430814830
+        },
+        {
+          "at": 1798430815053,
+          "kind": "agent",
+          "completedBefore": 1,
+          "messageCount": 4,
+          "toolMessageCount": 1,
+          "roleTail": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 1,
+          "respondedAt": 1798430815057
+        },
+        {
+          "at": 1798430815369,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 6,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798430815374
+        },
+        {
+          "at": 1798430815677,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 8,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798430815679
+        },
+        {
+          "at": 1798430815814,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 10,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798430815818
+        },
+        {
+          "at": 1798430819155,
+          "kind": "agent",
+          "completedBefore": 5,
+          "messageCount": 12,
+          "toolMessageCount": 5,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 5,
+          "respondedAt": 1798430819155
+        },
+        {
+          "at": 1798430819168,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 14,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430819169
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 2,
+      "actionCount": 6,
+      "delayMs": 0,
+      "rep": 0,
+      "runId": "r3",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430821045,
+      "successAt": 1798430825656,
+      "finalAt": 1798430826092,
+      "timeToSuccessMs": 4611,
+      "timeToFinalMs": 5047,
+      "totalMs": 5047,
+      "llmRequests": 4,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 4,
+      "completedRequestCounts": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "delaySumMs": 0,
+      "intentDelayMs": 0,
+      "agentDelayMs": 0,
+      "requestLog": [
+        {
+          "at": 1798430821346,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430821350
+        },
+        {
+          "at": 1798430822138,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 5,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798430822140
+        },
+        {
+          "at": 1798430822559,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 8,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798430822560
+        },
+        {
+          "at": 1798430825982,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 11,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430825985
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 2,
+      "actionCount": 6,
+      "delayMs": 0,
+      "rep": 1,
+      "runId": "r4",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430828038,
+      "successAt": 1798430832312,
+      "finalAt": 1798430832640,
+      "timeToSuccessMs": 4274,
+      "timeToFinalMs": 4602,
+      "totalMs": 4602,
+      "llmRequests": 4,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 4,
+      "completedRequestCounts": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "delaySumMs": 0,
+      "intentDelayMs": 0,
+      "agentDelayMs": 0,
+      "requestLog": [
+        {
+          "at": 1798430828311,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430828315
+        },
+        {
+          "at": 1798430828779,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 5,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798430828779
+        },
+        {
+          "at": 1798430829173,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 8,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798430829175
+        },
+        {
+          "at": 1798430832588,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 11,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430832590
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 3,
+      "actionCount": 6,
+      "delayMs": 0,
+      "rep": 0,
+      "runId": "r5",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430834361,
+      "successAt": 1798430838573,
+      "finalAt": 1798430838900,
+      "timeToSuccessMs": 4212,
+      "timeToFinalMs": 4539,
+      "totalMs": 4539,
+      "llmRequests": 3,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 3,
+      "completedRequestCounts": [
+        0,
+        3,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        3,
+        3,
+        0
+      ],
+      "delaySumMs": 0,
+      "intentDelayMs": 0,
+      "agentDelayMs": 0,
+      "requestLog": [
+        {
+          "at": 1798430834641,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430834642
+        },
+        {
+          "at": 1798430835400,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 6,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798430835402
+        },
+        {
+          "at": 1798430838866,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 10,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430838868
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 3,
+      "actionCount": 6,
+      "delayMs": 0,
+      "rep": 1,
+      "runId": "r6",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430840500,
+      "successAt": 1798430845038,
+      "finalAt": 1798430845367,
+      "timeToSuccessMs": 4538,
+      "timeToFinalMs": 4867,
+      "totalMs": 4867,
+      "llmRequests": 3,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 3,
+      "completedRequestCounts": [
+        0,
+        3,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        3,
+        3,
+        0
+      ],
+      "delaySumMs": 0,
+      "intentDelayMs": 0,
+      "agentDelayMs": 0,
+      "requestLog": [
+        {
+          "at": 1798430840784,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430840786
+        },
+        {
+          "at": 1798430841857,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 6,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798430841860
+        },
+        {
+          "at": 1798430845321,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 10,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430845322
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 6,
+      "actionCount": 6,
+      "delayMs": 0,
+      "rep": 0,
+      "runId": "r7",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430847105,
+      "successAt": 1798430851322,
+      "finalAt": 1798430851653,
+      "timeToSuccessMs": 4217,
+      "timeToFinalMs": 4548,
+      "totalMs": 4548,
+      "llmRequests": 2,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 2,
+      "completedRequestCounts": [
+        0,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        6,
+        0
+      ],
+      "delaySumMs": 0,
+      "intentDelayMs": 0,
+      "agentDelayMs": 0,
+      "requestLog": [
+        {
+          "at": 1798430847394,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 6,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430847399
+        },
+        {
+          "at": 1798430851602,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 9,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430851604
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 6,
+      "actionCount": 6,
+      "delayMs": 0,
+      "rep": 1,
+      "runId": "r8",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430853240,
+      "successAt": 1798430857496,
+      "finalAt": 1798430857824,
+      "timeToSuccessMs": 4256,
+      "timeToFinalMs": 4584,
+      "totalMs": 4584,
+      "llmRequests": 2,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 2,
+      "completedRequestCounts": [
+        0,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        6,
+        0
+      ],
+      "delaySumMs": 0,
+      "intentDelayMs": 0,
+      "agentDelayMs": 0,
+      "requestLog": [
+        {
+          "at": 1798430853532,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 0,
+          "response": "tools",
+          "batchSize": 6,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430853532
+        },
+        {
+          "at": 1798430857803,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 9,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 0,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430857804
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 1,
+      "actionCount": 6,
+      "delayMs": 1000,
+      "rep": 0,
+      "runId": "r9",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430859377,
+      "successAt": 1798430868682,
+      "finalAt": 1798430871077,
+      "timeToSuccessMs": 9305,
+      "timeToFinalMs": 11700,
+      "totalMs": 11700,
+      "llmRequests": 7,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 7,
+      "completedRequestCounts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "delaySumMs": 7000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 7000,
+      "requestLog": [
+        {
+          "at": 1798430859670,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430860672
+        },
+        {
+          "at": 1798430860836,
+          "kind": "agent",
+          "completedBefore": 1,
+          "messageCount": 4,
+          "toolMessageCount": 1,
+          "roleTail": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 1,
+          "respondedAt": 1798430861836
+        },
+        {
+          "at": 1798430862127,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 6,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798430863132
+        },
+        {
+          "at": 1798430863422,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 8,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798430864437
+        },
+        {
+          "at": 1798430864579,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 10,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798430865585
+        },
+        {
+          "at": 1798430869000,
+          "kind": "agent",
+          "completedBefore": 5,
+          "messageCount": 12,
+          "toolMessageCount": 5,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 5,
+          "respondedAt": 1798430870002
+        },
+        {
+          "at": 1798430870018,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 14,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430871029
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 1,
+      "actionCount": 6,
+      "delayMs": 1000,
+      "rep": 1,
+      "runId": "r10",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430872645,
+      "successAt": 1798430882153,
+      "finalAt": 1798430884544,
+      "timeToSuccessMs": 9508,
+      "timeToFinalMs": 11899,
+      "totalMs": 11899,
+      "llmRequests": 7,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 7,
+      "completedRequestCounts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "delaySumMs": 7000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 7000,
+      "requestLog": [
+        {
+          "at": 1798430873099,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430874107
+        },
+        {
+          "at": 1798430874273,
+          "kind": "agent",
+          "completedBefore": 1,
+          "messageCount": 4,
+          "toolMessageCount": 1,
+          "roleTail": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 1,
+          "respondedAt": 1798430875286
+        },
+        {
+          "at": 1798430875585,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 6,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798430876589
+        },
+        {
+          "at": 1798430876892,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 8,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798430877894
+        },
+        {
+          "at": 1798430878027,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 10,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798430879027
+        },
+        {
+          "at": 1798430882442,
+          "kind": "agent",
+          "completedBefore": 5,
+          "messageCount": 12,
+          "toolMessageCount": 5,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 5,
+          "respondedAt": 1798430883456
+        },
+        {
+          "at": 1798430883473,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 14,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430884482
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 2,
+      "actionCount": 6,
+      "delayMs": 1000,
+      "rep": 0,
+      "runId": "r11",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430886141,
+      "successAt": 1798430893302,
+      "finalAt": 1798430894718,
+      "timeToSuccessMs": 7161,
+      "timeToFinalMs": 8577,
+      "totalMs": 8577,
+      "llmRequests": 4,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 4,
+      "completedRequestCounts": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "delaySumMs": 4000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 4000,
+      "requestLog": [
+        {
+          "at": 1798430886406,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430887408
+        },
+        {
+          "at": 1798430887885,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 5,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798430888888
+        },
+        {
+          "at": 1798430889284,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 8,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798430890291
+        },
+        {
+          "at": 1798430893619,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 11,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430894623
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 2,
+      "actionCount": 6,
+      "delayMs": 1000,
+      "rep": 1,
+      "runId": "r12",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430896455,
+      "successAt": 1798430903747,
+      "finalAt": 1798430905159,
+      "timeToSuccessMs": 7292,
+      "timeToFinalMs": 8704,
+      "totalMs": 8704,
+      "llmRequests": 4,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 4,
+      "completedRequestCounts": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "delaySumMs": 4000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 4000,
+      "requestLog": [
+        {
+          "at": 1798430896776,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430897784
+        },
+        {
+          "at": 1798430898229,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 5,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798430899234
+        },
+        {
+          "at": 1798430899647,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 8,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798430900649
+        },
+        {
+          "at": 1798430904066,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 11,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430905079
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 3,
+      "actionCount": 6,
+      "delayMs": 1000,
+      "rep": 0,
+      "runId": "r13",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430906807,
+      "successAt": 1798430913011,
+      "finalAt": 1798430914426,
+      "timeToSuccessMs": 6204,
+      "timeToFinalMs": 7619,
+      "totalMs": 7619,
+      "llmRequests": 3,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 3,
+      "completedRequestCounts": [
+        0,
+        3,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        3,
+        3,
+        0
+      ],
+      "delaySumMs": 3000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 3000,
+      "requestLog": [
+        {
+          "at": 1798430907063,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430908064
+        },
+        {
+          "at": 1798430908790,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 6,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798430909795
+        },
+        {
+          "at": 1798430913328,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 10,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430914330
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 3,
+      "actionCount": 6,
+      "delayMs": 1000,
+      "rep": 1,
+      "runId": "r14",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430916010,
+      "successAt": 1798430922308,
+      "finalAt": 1798430923621,
+      "timeToSuccessMs": 6298,
+      "timeToFinalMs": 7611,
+      "totalMs": 7611,
+      "llmRequests": 3,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 3,
+      "completedRequestCounts": [
+        0,
+        3,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        3,
+        3,
+        0
+      ],
+      "delaySumMs": 3000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 3000,
+      "requestLog": [
+        {
+          "at": 1798430916268,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430917282
+        },
+        {
+          "at": 1798430918051,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 6,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798430919054
+        },
+        {
+          "at": 1798430922601,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 10,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430923602
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 6,
+      "actionCount": 6,
+      "delayMs": 1000,
+      "rep": 0,
+      "runId": "r15",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430926397,
+      "successAt": 1798430931652,
+      "finalAt": 1798430933066,
+      "timeToSuccessMs": 5255,
+      "timeToFinalMs": 6669,
+      "totalMs": 6669,
+      "llmRequests": 2,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 2,
+      "completedRequestCounts": [
+        0,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        6,
+        0
+      ],
+      "delaySumMs": 2000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 2000,
+      "requestLog": [
+        {
+          "at": 1798430926669,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 6,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430927681
+        },
+        {
+          "at": 1798430931954,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 9,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430932954
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 6,
+      "actionCount": 6,
+      "delayMs": 1000,
+      "rep": 1,
+      "runId": "r16",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430934839,
+      "successAt": 1798430940073,
+      "finalAt": 1798430941383,
+      "timeToSuccessMs": 5234,
+      "timeToFinalMs": 6544,
+      "totalMs": 6544,
+      "llmRequests": 2,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 2,
+      "completedRequestCounts": [
+        0,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        6,
+        0
+      ],
+      "delaySumMs": 2000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 2000,
+      "requestLog": [
+        {
+          "at": 1798430935142,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 1000,
+          "response": "tools",
+          "batchSize": 6,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430936145
+        },
+        {
+          "at": 1798430940364,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 9,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 1000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430941366
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 1,
+      "actionCount": 6,
+      "delayMs": 3000,
+      "rep": 0,
+      "runId": "r17",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430943211,
+      "successAt": 1798430962577,
+      "finalAt": 1798430969002,
+      "timeToSuccessMs": 19366,
+      "timeToFinalMs": 25791,
+      "totalMs": 25791,
+      "llmRequests": 7,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 7,
+      "completedRequestCounts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "delaySumMs": 21000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 21000,
+      "requestLog": [
+        {
+          "at": 1798430943503,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430946508
+        },
+        {
+          "at": 1798430946705,
+          "kind": "agent",
+          "completedBefore": 1,
+          "messageCount": 4,
+          "toolMessageCount": 1,
+          "roleTail": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 1,
+          "respondedAt": 1798430949706
+        },
+        {
+          "at": 1798430950013,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 6,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798430953020
+        },
+        {
+          "at": 1798430953308,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 8,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798430956316
+        },
+        {
+          "at": 1798430956433,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 10,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798430959447
+        },
+        {
+          "at": 1798430962864,
+          "kind": "agent",
+          "completedBefore": 5,
+          "messageCount": 12,
+          "toolMessageCount": 5,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 5,
+          "respondedAt": 1798430965870
+        },
+        {
+          "at": 1798430965883,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 14,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430968890
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 1,
+      "actionCount": 6,
+      "delayMs": 3000,
+      "rep": 1,
+      "runId": "r18",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430971001,
+      "successAt": 1798430990286,
+      "finalAt": 1798430996712,
+      "timeToSuccessMs": 19285,
+      "timeToFinalMs": 25711,
+      "totalMs": 25711,
+      "llmRequests": 7,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 7,
+      "completedRequestCounts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "delaySumMs": 21000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 21000,
+      "requestLog": [
+        {
+          "at": 1798430971271,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798430974279
+        },
+        {
+          "at": 1798430974460,
+          "kind": "agent",
+          "completedBefore": 1,
+          "messageCount": 4,
+          "toolMessageCount": 1,
+          "roleTail": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 1,
+          "respondedAt": 1798430977462
+        },
+        {
+          "at": 1798430977768,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 6,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798430980779
+        },
+        {
+          "at": 1798430981085,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 8,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798430984094
+        },
+        {
+          "at": 1798430984227,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 10,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798430987228
+        },
+        {
+          "at": 1798430990579,
+          "kind": "agent",
+          "completedBefore": 5,
+          "messageCount": 12,
+          "toolMessageCount": 5,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 1,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 5,
+          "respondedAt": 1798430993595
+        },
+        {
+          "at": 1798430993607,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 14,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "assistant",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798430996615
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 2,
+      "actionCount": 6,
+      "delayMs": 3000,
+      "rep": 0,
+      "runId": "r19",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798430998624,
+      "successAt": 1798431011913,
+      "finalAt": 1798431015291,
+      "timeToSuccessMs": 13289,
+      "timeToFinalMs": 16667,
+      "totalMs": 16667,
+      "llmRequests": 4,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 4,
+      "completedRequestCounts": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "delaySumMs": 12000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 12000,
+      "requestLog": [
+        {
+          "at": 1798430998929,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798431001942
+        },
+        {
+          "at": 1798431002407,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 5,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798431005412
+        },
+        {
+          "at": 1798431005840,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 8,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798431008846
+        },
+        {
+          "at": 1798431012207,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 11,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798431015209
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 2,
+      "actionCount": 6,
+      "delayMs": 3000,
+      "rep": 1,
+      "runId": "r20",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798431017893,
+      "successAt": 1798431031162,
+      "finalAt": 1798431034538,
+      "timeToSuccessMs": 13269,
+      "timeToFinalMs": 16645,
+      "totalMs": 16645,
+      "llmRequests": 4,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 4,
+      "completedRequestCounts": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "delaySumMs": 12000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 12000,
+      "requestLog": [
+        {
+          "at": 1798431018221,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798431021231
+        },
+        {
+          "at": 1798431021713,
+          "kind": "agent",
+          "completedBefore": 2,
+          "messageCount": 5,
+          "toolMessageCount": 2,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 2,
+          "respondedAt": 1798431024725
+        },
+        {
+          "at": 1798431025140,
+          "kind": "agent",
+          "completedBefore": 4,
+          "messageCount": 8,
+          "toolMessageCount": 4,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 2,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 4,
+          "respondedAt": 1798431028149
+        },
+        {
+          "at": 1798431031488,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 11,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "assistant",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798431034489
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 3,
+      "actionCount": 6,
+      "delayMs": 3000,
+      "rep": 0,
+      "runId": "r21",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798431036349,
+      "successAt": 1798431046611,
+      "finalAt": 1798431050001,
+      "timeToSuccessMs": 10262,
+      "timeToFinalMs": 13652,
+      "totalMs": 13652,
+      "llmRequests": 3,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 3,
+      "completedRequestCounts": [
+        0,
+        3,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        3,
+        3,
+        0
+      ],
+      "delaySumMs": 9000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 9000,
+      "requestLog": [
+        {
+          "at": 1798431036642,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798431039649
+        },
+        {
+          "at": 1798431040390,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 6,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798431043403
+        },
+        {
+          "at": 1798431046943,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 10,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798431049952
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 3,
+      "actionCount": 6,
+      "delayMs": 3000,
+      "rep": 1,
+      "runId": "r22",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798431051778,
+      "successAt": 1798431062027,
+      "finalAt": 1798431065419,
+      "timeToSuccessMs": 10249,
+      "timeToFinalMs": 13641,
+      "totalMs": 13641,
+      "llmRequests": 3,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 3,
+      "completedRequestCounts": [
+        0,
+        3,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        3,
+        3,
+        0
+      ],
+      "delaySumMs": 9000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 9000,
+      "requestLog": [
+        {
+          "at": 1798431052081,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798431055096
+        },
+        {
+          "at": 1798431055853,
+          "kind": "agent",
+          "completedBefore": 3,
+          "messageCount": 6,
+          "toolMessageCount": 3,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 3,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 3,
+          "respondedAt": 1798431058863
+        },
+        {
+          "at": 1798431062335,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 10,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798431065341
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 6,
+      "actionCount": 6,
+      "delayMs": 3000,
+      "rep": 0,
+      "runId": "r23",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798431067350,
+      "successAt": 1798431074990,
+      "finalAt": 1798431078368,
+      "timeToSuccessMs": 7640,
+      "timeToFinalMs": 11018,
+      "totalMs": 11018,
+      "llmRequests": 2,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 2,
+      "completedRequestCounts": [
+        0,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        6,
+        0
+      ],
+      "delaySumMs": 6000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 6000,
+      "requestLog": [
+        {
+          "at": 1798431067618,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 6,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798431070624
+        },
+        {
+          "at": 1798431075272,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 9,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798431078272
+        }
+      ]
+    },
+    {
+      "task": "checkout",
+      "k": 6,
+      "actionCount": 6,
+      "delayMs": 3000,
+      "rep": 1,
+      "runId": "r24",
+      "success": true,
+      "finalSeen": true,
+      "startAt": 1798431080466,
+      "successAt": 1798431087721,
+      "finalAt": 1798431091107,
+      "timeToSuccessMs": 7255,
+      "timeToFinalMs": 10641,
+      "totalMs": 10641,
+      "llmRequests": 2,
+      "intentRequests": 0,
+      "verifierRequests": 0,
+      "agentRequests": 2,
+      "completedRequestCounts": [
+        0,
+        6
+      ],
+      "responseKinds": [
+        "tools",
+        "final"
+      ],
+      "batchSizes": [
+        6,
+        0
+      ],
+      "delaySumMs": 6000,
+      "intentDelayMs": 0,
+      "agentDelayMs": 6000,
+      "requestLog": [
+        {
+          "at": 1798431080732,
+          "kind": "agent",
+          "completedBefore": 0,
+          "messageCount": 2,
+          "toolMessageCount": 0,
+          "roleTail": [
+            "system",
+            "user"
+          ],
+          "delayMs": 3000,
+          "response": "tools",
+          "batchSize": 6,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "toolStart": 0,
+          "respondedAt": 1798431083731
+        },
+        {
+          "at": 1798431088051,
+          "kind": "agent",
+          "completedBefore": 6,
+          "messageCount": 9,
+          "toolMessageCount": 6,
+          "roleTail": [
+            "tool",
+            "tool",
+            "tool"
+          ],
+          "delayMs": 3000,
+          "response": "final",
+          "batchSize": 0,
+          "systemPreview": "你是一个具备工具调用能力的浏览器 AI 助手（RecallFlow），可以通过真",
+          "respondedAt": 1798431091059
+        }
+      ]
+    }
+  ]
+}

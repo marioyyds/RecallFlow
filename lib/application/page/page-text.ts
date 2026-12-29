@@ -64,6 +64,10 @@ export interface TextVisibilityEntry {
 
 /** 快照里的一条元素描述。 */
 export interface SnapshotElement {
+  targetRevision?: number;
+  /** 行级上下文（最近的行/列表项文本），供目标消歧与 JEV 候选使用。 */
+  rowContext?: string;
+  formLabel?: string;
   ref: string;
   index: number;
   tag: string;
@@ -127,6 +131,7 @@ export interface PageOutline {
 
 /** extractPageSnapshot 的产物。**坐标与 ref 都不进指纹**，见 snapshot.fingerprint 的说明。 */
 export interface PageSnapshot {
+  documentTime?: number;
   version: number;
   url: string;
   title: string;
@@ -153,6 +158,8 @@ export interface PageSnapshot {
   /** `2078/65535` 等结构化计数证据；供动作后置断言使用。 */
   counters?: Record<string, number>;
   scroll?: { x: number; y: number; height: number; viewport: number };
+  /** 页面级观察修订号：动作目标变更、路由、焦点/视口等事件都会推进它。 */
+  watchRevision?: number;
   /** 由 hashSnapshot 事后补上（构造时先不给，避免多出一个空串字段） */
   fingerprint?: string;
   textMode?: 'start' | 'relevant' | 'none';
@@ -887,7 +894,84 @@ type MaybeFormControl = Element & {
   selectedOptions?: HTMLCollectionOf<HTMLOptionElement>;
 };
 
-function describeElement(el: Element, index: number): SnapshotElement {
+// Keep only a short-lived watch on the controls offered to the fast loop.
+// Reverting an attribute after swapping targets still invalidates a pending action.
+const targetVersions = new WeakMap<Element, number>();
+let targetWatcher: MutationObserver | undefined;
+let stopWatch: ReturnType<typeof setTimeout> | undefined;
+// 共享的页面观察修订号：让动作执行器、模型、验证器与 TraceGraph 判定同一份观察
+// 是否已过期。只记「发生了什么」，不因此触发全页扫描。
+let watchRevision = 0;
+let watchCleanup: (() => void) | undefined;
+function bumpWatchRevision() {
+  watchRevision += 1;
+}
+function watchTargets(nodes: Element[]) {
+  if (typeof MutationObserver === 'undefined') return;
+  targetWatcher?.disconnect();
+  clearTimeout(stopWatch);
+  targetWatcher = new MutationObserver(records => {
+    bumpWatchRevision();
+    for (const record of records) {
+      for (let node: Node | null = record.target; node; node = node.parentNode) {
+        const version = targetVersions.get(node as Element);
+        if (version !== undefined) targetVersions.set(node as Element, version + 1);
+      }
+    }
+  });
+  for (const el of nodes) {
+    if (!targetVersions.has(el)) targetVersions.set(el, 0);
+    targetWatcher.observe(el, { subtree: true, childList: true, characterData: true,
+      attributeFilter: ['name', 'aria-label', 'href', 'role', 'disabled', 'type', 'data-id'] });
+  }
+  if (!watchCleanup && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    const events = ['popstate', 'hashchange', 'focusin', 'scroll', 'resize'];
+    const onEvent = () => bumpWatchRevision();
+    events.forEach(event => {
+      const options = event === 'scroll' ? { passive: true } : undefined;
+      window.addEventListener(event, onEvent, options);
+    });
+    const doc = typeof document !== 'undefined' ? document : null;
+    if (doc && typeof doc.addEventListener === 'function') doc.addEventListener('visibilitychange', onEvent);
+    watchCleanup = () => {
+      events.forEach(event => window.removeEventListener(event, onEvent));
+      if (doc) doc.removeEventListener('visibilitychange', onEvent);
+    };
+  }
+  stopWatch = setTimeout(() => {
+    targetWatcher?.disconnect();
+    targetWatcher = undefined;
+    watchCleanup?.();
+    watchCleanup = undefined;
+  }, 60000);
+}
+
+// 行级上下文：用于区分「同名编辑按钮」。最多向上找 4 层，取最近的行/列表项容器；
+// 不包含表单原值，只取可见文本并截断，避免把敏感值带进观察或模型请求。
+function rowContextFor(el: Element): string | undefined {
+  let node: Element | null = el.parentElement;
+  let depth = 0;
+  let fallback: Element | null = null;
+  while (node && depth < 4) {
+    try {
+      const row = node.closest('tr,li,[role="listitem"],[role="row"],article,.result,[data-id]');
+      if (row) {
+        const text = normalizeSnapshotText(
+          (row as HTMLElement).innerText || row.textContent || '',
+          100
+        );
+        if (text) return text;
+      }
+      if (!fallback) fallback = node;
+    } catch (e) {}
+    node = node.parentElement;
+    depth += 1;
+  }
+  const text = fallback ? normalizeSnapshotText((fallback as HTMLElement).innerText || '', 80) : '';
+  return text || undefined;
+}
+
+export function describeElement(el: Element, index: number): SnapshotElement {
   const rect = el.getBoundingClientRect();
   const ctl = el as MaybeFormControl;
   const abs = absoluteRect(el);
@@ -898,6 +982,11 @@ function describeElement(el: Element, index: number): SnapshotElement {
   );
   return {
     ref: refFor(el),
+    targetRevision: targetVersions.get(el),
+    rowContext: rowContextFor(el),
+    formLabel: ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)
+      ? normalizeSnapshotText((el as HTMLInputElement).labels?.[0]?.textContent || '', 100) || undefined
+      : undefined,
     index: index + 1,
     tag: el.tagName.toLowerCase(),
     role: el.getAttribute('role') || '',
@@ -1086,6 +1175,7 @@ export function isElementRendered(el: Element | null): boolean {
 
 export function extractPageSnapshot(
   options: {
+    watchTargets?: boolean;
     maxElements?: number;
     maxText?: number;
     query?: string;
@@ -1133,6 +1223,7 @@ export function extractPageSnapshot(
     // query 优先于视口距离；cursor 在排序结果上稳定翻页。
     const ranked = rankSnapshotNodes(nodes, query);
     const windowed = ranked.slice(cursor, cursor + maxElements).map((x) => x.el);
+    if (options.watchTargets) watchTargets(windowed);
     const describedAll = windowed.map((el, index) => describeElement(el, cursor + index));
     // cursor 翻页默认 maxText=0：不要再克隆整页正文，也不要让子框架为未使用的文本
     // 做一轮抽取。动作校验路径会显式传 maxText，因此不影响变化检测。
@@ -1185,6 +1276,8 @@ export function extractPageSnapshot(
       ];
     });
     const snapshot: PageSnapshot = {
+      documentTime: performance.timeOrigin,
+      watchRevision,
       version: 2,
       url: location.href,
       title: document.title || '',

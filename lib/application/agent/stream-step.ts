@@ -108,7 +108,22 @@ function isBodyParseRejection(status: any, parsed: any, detail: any) {
   );
 }
 
-export async function streamAgentStep(port: any, settings: any, messages: any, signal: AbortSignal, tools: any, emit: any, toolChoice?: any) {
+export async function streamAgentStep(
+  port: any,
+  settings: any,
+  messages: any,
+  signal: AbortSignal,
+  tools: any,
+  emit: any,
+  toolChoice?: any,
+  onToolCallReady?: (call: {
+    index: number;
+    id: string;
+    name: string;
+    args: Record<string, unknown>;
+  }) => void,
+  mode?: 'field-match' | 'browse'
+) {
   const url = settings.baseUrl.replace(/\/+$/, '') + '/chat/completions';
   // 出站消毒（**所有模型请求都从这里走**，所以兜底放在这一处最省）。
   //
@@ -161,7 +176,12 @@ export async function streamAgentStep(port: any, settings: any, messages: any, s
     else signal.addEventListener('abort', abortFromOutside);
   }
 
-  const MAX_RETRIES = 2;
+  if (mode) {
+    body.max_tokens = mode === 'browse' ? 260 : 64;
+    body.temperature = 0;
+    if (/deepseek/i.test(settings.model)) body.thinking = { type: 'disabled' };
+  }
+  const MAX_RETRIES = mode ? 0 : 2;
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   let resp;
   // 计时起点必须在 fetch **之前**：SSE 是「响应头先到、token 后到」，
@@ -259,11 +279,16 @@ export async function streamAgentStep(port: any, settings: any, messages: any, s
   const decoder = new TextDecoder();
   let buffer = '';
   let contentAcc = '';
+  let finished = false;
   let usage = null;
   // 思维链累积。面板用它做折叠记录；DeepSeek thinking 模型在携带 tools
   // 的后续请求中要求把所有历史 assistant 的 reasoning_content 原样回传。
   let reasoningAcc = '';
   const toolAcc: any[] = [];
+  // 参数 JSON 已闭合且已通知过提前执行器的 tool call（每个 index 只通知一次）。
+  // 一旦 JSON 能完整解析成对象，后续增量若再拼进来只会把 JSON 变成非法，
+  // 所以这里可以作为“这次调用的参数已经写完”的保守信号。
+  const earlyReported = new Set<number>();
   // 分阶段计时：一次模型请求可以拆成三段 ——
   //   ① 到响应头（网络往返 + 服务端排队）  ② 响应头到首个 token（服务端 prefill）  ③ 首 token 到流结束（decode）
   // 缓存只影响 ②；③ 只受模型档位与输出长度影响；① 与两者都无关。
@@ -343,6 +368,7 @@ export async function streamAgentStep(port: any, settings: any, messages: any, s
       const choice = json.choices && json.choices[0];
       if (!choice) continue;
       const delta = choice.delta || {};
+      if (choice.finish_reason === 'stop') finished = true;
       const reasoningChunk = reasoningDelta(delta);
       // 首个可见增量即 prefill 结束 / decode 开始的分界点。
       // **思维链也算首个增量**：推理模型会先吐一大段 reasoning_content 才开始正文，
@@ -369,6 +395,33 @@ export async function streamAgentStep(port: any, settings: any, messages: any, s
             if (tc.function.name) t.name = tc.function.name;
             if (tc.function.arguments) t.args += tc.function.arguments;
           }
+          if (
+            typeof onToolCallReady === 'function' &&
+            !earlyReported.has(t.index) &&
+            t.id &&
+            t.name &&
+            t.args &&
+            String(t.args).trim()
+          ) {
+            try {
+              const parsedArgs = JSON.parse(t.args);
+              if (parsedArgs && typeof parsedArgs === 'object' && !Array.isArray(parsedArgs)) {
+                earlyReported.add(t.index);
+                try {
+                  onToolCallReady({
+                    index: t.index,
+                    id: String(t.id),
+                    name: String(t.name),
+                    args: parsedArgs,
+                  });
+                } catch (e) {
+                  // 提前执行回调失败不能影响流本身；正式工具管线仍会在流结束后执行。
+                }
+              }
+            } catch (e) {
+              // 参数尚未闭合（或不是对象），等下一个增量。
+            }
+          }
         }
       }
     }
@@ -391,6 +444,9 @@ export async function streamAgentStep(port: any, settings: any, messages: any, s
   }
   cleanup(); // 流已结束，摘掉中断监听（流式期间刻意保留，以保证「停止」能立即生效）
   const streamEndAt = Date.now();
+  if (mode && (!finished || toolCalls.length)) {
+    return { error: '字段匹配响应不完整', usage };
+  }
   const timing = {
     ttfbMs: headersAt - requestStartAt,
     prefillMs: (firstTokenAt || streamEndAt) - headersAt,

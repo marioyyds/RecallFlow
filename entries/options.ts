@@ -5,6 +5,7 @@ import {
   JEV_SETTINGS_DEFAULTS,
   getAISettings,
   mergeJevSettings,
+  mergeTextModelSettings,
   mergeTraceGraphSettings,
   resolveCodeExecutionApproval,
 } from '../lib/shared/settings.ts';
@@ -57,8 +58,15 @@ async function load() {
   $('api-key').value = s.apiKey;
   $('model').value = s.model;
   $('base-url').value = s.baseUrl;
+  $('textmodel-enabled').checked = s.textModel?.enabled !== false;
+  $('textmodel-base-url').value = s.textModel?.baseUrl || '';
+  $('textmodel-api-key').value = s.textModel?.apiKey || '';
+  $('textmodel-model').value = s.textModel?.model || '';
+  $('textmodel-timeout').value = String(s.textModel?.requestTimeoutMs ?? 15000);
+  $('textmodel-max-tokens').value = String(s.textModel?.maxTokens ?? 1200);
   $('jev-enabled').checked = s.jev.enabled;
   $('jev-shadow-mode').checked = s.jev.shadowMode;
+  $('jev-image-input').checked = s.jev.imageInput === true;
   $('jev-base-url').value = s.jev.baseUrl;
   $('jev-api-key').value = s.jev.apiKey;
   $('jev-model').value = s.jev.model;
@@ -68,6 +76,7 @@ async function load() {
   $('jev-max-actions').value = String(s.jev.maxConsecutiveActions);
   $('jev-max-repeated').value = String(s.jev.maxRepeatedActionsWithoutProgress);
   $('jev-max-candidates').value = String(s.jev.maxElementCandidates);
+  $('jev-snapshot-lease').value = String(s.jev.snapshotLeaseMs);
   $('jev-min-edge-confidence').value = String(s.jev.minEdgeConfidence);
   $('jev-min-target-operation-confidence').value = String(s.jev.minTargetOperationConfidence);
   $('jev-min-click-confidence').value = String(s.jev.minClickConfidence);
@@ -84,6 +93,7 @@ async function load() {
   $('page-context').checked = s.pageContext !== false;
   $('cdp-enabled').checked = s.cdpEnabled !== false;
   $('site-memory').checked = s.siteMemoryEnabled !== false;
+  $('browser-runtime-v2').checked = s.browserRuntimeV2 !== false;
   $('verifier-enabled').checked = s.verifierEnabled !== false;
   $('trusted-sites').value = (s.trustedSites || []).join('\n');
   $('tool-approval').checked = s.toolApproval !== false;
@@ -757,9 +767,18 @@ function collectSettings() {
     apiKey: $('api-key').value.trim(),
     model: $('model').value.trim() || AI_SETTINGS_DEFAULTS.model,
     baseUrl: $('base-url').value.trim().replace(/\/+$/, '') || AI_SETTINGS_DEFAULTS.baseUrl,
+    textModel: mergeTextModelSettings({
+      enabled: $('textmodel-enabled').checked,
+      baseUrl: $('textmodel-base-url').value,
+      apiKey: $('textmodel-api-key').value,
+      model: $('textmodel-model').value,
+      requestTimeoutMs: $('textmodel-timeout').value,
+      maxTokens: $('textmodel-max-tokens').value,
+    }),
     jev: mergeJevSettings({
       enabled: $('jev-enabled').checked,
       shadowMode: $('jev-shadow-mode').checked,
+      imageInput: $('jev-image-input').checked,
       baseUrl: $('jev-base-url').value,
       apiKey: $('jev-api-key').value,
       model: $('jev-model').value,
@@ -769,6 +788,7 @@ function collectSettings() {
       maxConsecutiveActions: $('jev-max-actions').value,
       maxRepeatedActionsWithoutProgress: $('jev-max-repeated').value,
       maxElementCandidates: $('jev-max-candidates').value,
+      snapshotLeaseMs: $('jev-snapshot-lease').value,
       minEdgeConfidence: $('jev-min-edge-confidence').value,
       minTargetOperationConfidence: $('jev-min-target-operation-confidence').value,
       minClickConfidence: $('jev-min-click-confidence').value,
@@ -784,6 +804,7 @@ function collectSettings() {
     pageContext: $('page-context').checked,
     cdpEnabled: $('cdp-enabled').checked,
     siteMemoryEnabled: $('site-memory').checked,
+    browserRuntimeV2: $('browser-runtime-v2').checked,
     verifierEnabled: $('verifier-enabled').checked,
     trustedSites: $('trusted-sites').value.split(/\r?\n/).map((x: string) => x.trim()).filter(Boolean),
     toolApproval: $('tool-approval').checked,
@@ -943,6 +964,7 @@ $('test-jev').addEventListener('click', async () => {
     maxConsecutiveActions: $('jev-max-actions').value,
     maxRepeatedActionsWithoutProgress: $('jev-max-repeated').value,
     maxElementCandidates: $('jev-max-candidates').value,
+    snapshotLeaseMs: $('jev-snapshot-lease').value,
     minEdgeConfidence: $('jev-min-edge-confidence').value,
     minTargetOperationConfidence: $('jev-min-target-operation-confidence').value,
     minClickConfidence: $('jev-min-click-confidence').value,

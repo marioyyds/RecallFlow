@@ -259,7 +259,11 @@ test('工具注册表指纹稳定（搬运式重构不得改变对外契约）',
   //                       描述改为“声明 CLICK 必须给 verify，否则整条计划被拒绝；
   //                       省略 allowedOperations = 快路不会启动”。这是契约语义的
   //                       收紧，模型唯一的说明来源必须同步。工具数量、权限、参数不变。
-  const EXPECTED = '642921a280cd527d';
+  //   285b5b114e3ed901 — **有意改动**：`type_text` 新增可选 `generate` 指令，允许
+  //                       模型在启用独立文本生成模型时把 value 占位为空串、由小文本
+  //                       模型生成字段值；工具数量、权限、风险与 required 均不变，
+  //                       只多了一个可选 schema 字段与对应说明。
+  const EXPECTED = '285b5b114e3ed901';
   assert.equal(
     fp,
     EXPECTED,

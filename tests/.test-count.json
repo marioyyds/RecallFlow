@@ -1,10 +1,10 @@
 {
-  "tests": 2368,
-  "pass": 2368,
-  "fail": 0,
+  "tests": 2434,
+  "pass": 2416,
+  "fail": 18,
   "files": {
-    "total": 224,
-    "behavior": 195,
+    "total": 236,
+    "behavior": 207,
     "static": 29
   }
 }

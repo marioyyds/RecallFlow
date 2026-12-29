@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RecallFlow · JEV 控制逻辑模拟器</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>JEV 控制逻辑模拟器</strong>
+      <span class="sub">真实调用 · 真实候选 / grounding · 逻辑跑在本地 Node</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-mode="edge">edge 路径</button>
+      <button class="tab" data-mode="op">operation 路径</button>
+    </div>
+    <div class="statusline" id="statusline"></div>
+    <label class="switch"><input id="dryRun" type="checkbox" checked /><span id="dryLabel" class="switch-label">dry-run（不发请求）</span></label>
+    <button id="run" class="primary" title="⌘/Ctrl + Enter">运行</button>
+    <button id="cfgBtn" class="ghost" aria-expanded="false">⚙ 配置</button>
+  </header>
+
+  <aside id="cfgPanel" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-head">
+      <strong>JEV 配置</strong>
+      <button id="cfgClose" class="mini">关闭</button>
+    </div>
+    <label>baseUrl<input id="baseUrl" placeholder="https://…/compatible-mode/v1" /></label>
+    <label>model<input id="model" value="jev-latest" /></label>
+    <label>apiKey<input id="apiKey" type="password" placeholder="只发往本机服务，不落盘、不打日志" /></label>
+    <div class="grid2">
+      <label>minEdgeConfidence<input id="minEdgeConfidence" type="number" step="0.01" value="0.8" /></label>
+      <label>minClickConfidence<input id="minClickConfidence" type="number" step="0.01" value="0.8" /></label>
+    </div>
+    <div class="grid2">
+      <label>模拟 choice（AUTO=第一条候选）<input id="simChoice" value="AUTO" /></label>
+      <label>confidence<input id="simConfidence" type="number" step="0.01" value="0.86" /></label>
+    </div>
+    <div class="grid2">
+      <label>模拟 operation<input id="simOperation" value="CLICK" /></label>
+      <label>模拟 targetKey<input id="simTarget" value="1" /></label>
+    </div>
+    <button id="probe" class="ghost wide">测试连接（/models + System One 探测）</button>
+    <div id="probeOut" class="probe"></div>
+    <p class="hint">apiKey 只在本机进程内存里转一次；页面不写 localStorage，服务端不打印。</p>
+  </aside>
+
+  <main class="workspace">
+    <section class="left">
+      <div class="seg" role="tablist">
+        <button class="segbtn active" data-tab="scenario">场景</button>
+        <button class="segbtn" data-tab="edges">证据边 <span class="count" id="edgeCount">0</span></button>
+      </div>
+
+      <div id="paneScenario" class="pane">
+        <div class="field">
+          <label>预设</label>
+          <div class="row">
+            <select id="preset" style="flex:1"></select>
+            <button id="reloadPreset" class="ghost mini nowrap">重置</button>
+          </div>
+        </div>
+        <label>goal / instruction<textarea id="goal" rows="2"></textarea></label>
+        <label>slots（JSON；值只能从这里来）<textarea id="slots" rows="4" spellcheck="false"></textarea></label>
+        <div class="grid2">
+          <label>intent<input id="intent" value="browser_task" /></label>
+          <label>planStep<input id="planStep" /></label>
+        </div>
+        <label>successPredicate<input id="successPredicate" /></label>
+        <details class="fold">
+          <summary>页面快照（url / title / 正文 / elements）</summary>
+          <label>url<input id="pageUrl" /></label>
+          <label>title<input id="pageTitle" /></label>
+          <label>正文<textarea id="pageText" rows="2"></textarea></label>
+          <label>elements（JSON）<textarea id="elements" rows="6" spellcheck="false"></textarea></label>
+        </details>
+      </div>
+
+      <div id="paneEdges" class="pane hidden">
+        <div class="row">
+          <button id="addEdge" class="ghost mini">+ 新增</button>
+          <button id="saveEdges" class="ghost mini">保存到 edges.json</button>
+          <button id="reloadEdges" class="ghost mini">重新读取</button>
+        </div>
+        <p class="hint">点卡片上的「编辑」改字段；列表里的徽标说明这条边在**本次运行**里为什么被提名或被排除。</p>
+        <div id="edgeList"></div>
+      </div>
+    </section>
+
+    <section class="right">
+      <div class="toolbar-row">
+        <span class="hint-inline">每个阶段的输入/输出都可编辑：改完点「应用」只重算下游，改过的值原样作为下游输入。</span>
+        <button id="clearOverrides" class="ghost mini nowrap">清空干预</button>
+        <button id="shareOverrides" class="ghost mini nowrap">复制干预链接</button>
+      </div>
+      <div id="verdict" class="verdict"></div>
+      <ol id="steps" class="timeline"></ol>
+    </section>
+  </main>
+
+  <dialog id="edgeDialog" class="modal">
+    <form method="dialog" id="edgeForm" class="modal-body">
+      <header class="modal-head">
+        <strong id="edgeDialogTitle">编辑证据边</strong>
+        <button type="button" id="edgeCancel" class="mini">关闭</button>
+      </header>
+
+      <div class="modal-grid">
+        <label>id<input id="fId" /></label>
+        <label>status
+          <select id="fStatus">
+            <option value="verified">verified</option>
+            <option value="blocked">blocked</option>
+            <option value="superseded">superseded</option>
+          </select>
+        </label>
+        <label>from（状态模板名）<input id="fFrom" /></label>
+        <label>to<input id="fTo" /></label>
+        <label class="span2">g（意图摘要）<input id="fGoal" /></label>
+        <label>tool
+          <select id="fTool">
+            <option>click_element</option>
+            <option>type_text</option>
+            <option>press_key</option>
+            <option>select_option</option>
+            <option>check_box</option>
+            <option>scroll_page</option>
+            <option>wait_for_element</option>
+            <option>open_tab</option>
+          </select>
+        </label>
+        <label>risk
+          <select id="fRisk">
+            <option value="low">low</option>
+            <option value="medium">medium</option>
+            <option value="high">high</option>
+          </select>
+        </label>
+        <label class="span2">argsTemplate（JSON，@slot 占位）<textarea id="fArgs" rows="3" spellcheck="false"></textarea></label>
+        <label class="span2">锚点 selector（唯一重定位用）<input id="fSelector" /></label>
+        <label>锚点 role<input id="fRole" /></label>
+        <label>锚点 name<input id="fName" /></label>
+        <label>锚点 kind
+          <select id="fKind">
+            <option value="">（不指定）</option>
+            <option value="attribute">attribute</option>
+            <option value="content">content</option>
+            <option value="selector">selector</option>
+          </select>
+        </label>
+        <label>r（风险）<select id="fR"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></select></label>
+        <div class="span2 anchor-hint" id="anchorHint"></div>
+      </div>
+
+      <div class="slots-head">
+        <strong>槽位（值只能来自当前指令）</strong>
+        <button type="button" id="addSlot" class="mini">+ 槽位</button>
+      </div>
+      <div id="slotRows"></div>
+
+      <details class="fold">
+        <summary>高级（phiMinus / phiPlus / provenance 等，整段 JSON）</summary>
+        <textarea id="fAdvanced" rows="10" spellcheck="false"></textarea>
+      </details>
+
+      <footer class="modal-foot">
+        <span id="edgeErr" class="err"></span>
+        <button type="button" id="edgeDuplicate" class="ghost">复制一份</button>
+        <button type="button" id="edgeDelete" class="ghost danger">删除</button>
+        <span class="grow"></span>
+        <button type="button" id="edgeCancel2" class="ghost">取消</button>
+        <button type="button" id="edgeSave" class="primary">保存并重跑</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-12-28T06:19:33.562Z",
+  "tasks": [
+    {
+      "task": "checkout",
+      "success": true,
+      "totalMs": 21225,
+      "requestCount": 10,
+      "sumRequestMs": 16252,
+      "requestMedianMs": 1346.5,
+      "requestMinMs": 785,
+      "requestMaxMs": 3074,
+      "ttftFromStartMedianMs": 558,
+      "reasoningLenSum": 1610,
+      "promptTokens": 194702,
+      "completionTokens": 1864,
+      "toolCalls": 13,
+      "responsesWithMultipleTools": 1
+    },
+    {
+      "task": "search",
+      "success": true,
+      "totalMs": 26649,
+      "requestCount": 15,
+      "sumRequestMs": 25434,
+      "requestMedianMs": 1373,
+      "requestMinMs": 570,
+      "requestMaxMs": 4397,
+      "ttftFromStartMedianMs": 390,
+      "reasoningLenSum": 7437,
+      "promptTokens": 294507,
+      "completionTokens": 3874,
+      "toolCalls": 22,
+      "responsesWithMultipleTools": 4
+    }
+  ],
+  "probe": {
+    "1": {
+      "n": 4,
+      "allExpectedCorrect": true,
+      "medianTotalMs": 1218.5,
+      "minTotalMs": 1174,
+      "maxTotalMs": 1373,
+      "medianTtftAnyMs": 460.5,
+      "medianCompletionTokens": 151,
+      "medianReasoningTokens": 89.5
+    },
+    "2": {
+      "n": 4,
+      "allExpectedCorrect": true,
+      "medianTotalMs": 2490,
+      "minTotalMs": 2088,
+      "maxTotalMs": 5120,
+      "medianTtftAnyMs": 325.5,
+      "medianCompletionTokens": 401.5,
+      "medianReasoningTokens": 278
+    },
+    "3": {
+      "n": 4,
+      "allExpectedCorrect": true,
+      "medianTotalMs": 5417.5,
+      "minTotalMs": 2875,
+      "maxTotalMs": 18926,
+      "medianTtftAnyMs": 366,
+      "medianCompletionTokens": 806,
+      "medianReasoningTokens": 617.5
+    }
+  },
+  "jev": {
+    "rounds": 3,
+    "scenarios": 8,
+    "samples": 24,
+    "scoredOperationSamples": 18,
+    "operationCorrect": 15,
+    "targetScored": 24,
+    "targetCorrect": 24,
+    "falseAccepted": 3,
+    "medianLatencyMs": 232,
+    "minLatencyMs": 200,
+    "maxLatencyMs": 359
+  }
+}

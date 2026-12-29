@@ -12,6 +12,7 @@ import { isRiskyTargetLabel, isHintTargetLabel } from './action-risk.ts';
 import type { CandidateMatch, CandidateMatchLevel, Edge, Evidence } from './trace-graph-types.ts';
 import { bindSlots, evaluatePhiMinus } from './trace-graph.ts';
 import type { JevActionMemoryEntry } from './jev-loop-state.ts';
+import { JEV_IMAGE_SUPPLEMENT_RULES, toJevImageInput } from './jev-image.ts';
 
 export const JEV_OPERATION_QUESTION = 'operation';
 export const JEV_CLICK_TARGET_QUESTION = 'click_target';
@@ -147,6 +148,8 @@ export interface JevFastContext {
   leaseRemaining?: number | null;
   /** 本次运行的动作历史（fast + slow，最多 6 条）。 */
   actionMemory?: JevActionMemoryEntry[];
+  /** 可选：当前视口截图的 data URL；只作为辅助证据并挂到请求 image 字段。 */
+  image?: string;
 }
 
 export interface JevEdgeQuestionBundle {
@@ -511,7 +514,12 @@ export function buildJevFastRequest(
           : '',
       ].filter(Boolean).join('\n')
     : '';
-  const operationRules = planRule ? [NEXT_ACTION_RULES, planRule] : [NEXT_ACTION_RULES];
+  const imageInput = toJevImageInput(context.image);
+  const operationRules = [
+    NEXT_ACTION_RULES,
+    imageInput ? JEV_IMAGE_SUPPLEMENT_RULES : '',
+    planRule,
+  ].filter(Boolean);
 
   const questions: JevSystemOneRequest['questions'] = {
     [JEV_OPERATION_QUESTION]: {
@@ -529,7 +537,7 @@ export function buildJevFastRequest(
       instructions: {
         goal: clip(context.instruction, 4000),
         operation: 'CLICK',
-        rules: [NEXT_ACTION_RULES, planRule, TARGET_RULES].filter(Boolean),
+        rules: [NEXT_ACTION_RULES, planRule, TARGET_RULES, imageInput ? JEV_IMAGE_SUPPLEMENT_RULES : ''].filter(Boolean),
       },
       criteria: Object.fromEntries(
         Object.entries(targets.CLICK).map(([key, target]) => [key, target.description])
@@ -579,6 +587,7 @@ export function buildJevFastRequest(
     },
     questions,
   };
+  if (imageInput) request.image = imageInput;
   return { request, operations, targets, elements };
 }
 
@@ -662,10 +671,13 @@ export function buildJevEdgeRequest(
     candidateMatches?: Record<string, CandidateMatch>;
     /** 本次运行的动作历史（fast + slow）。 */
     actionMemory?: JevActionMemoryEntry[];
+    /** 可选：当前视口截图的 data URL；只作为辅助证据并挂到请求 image 字段。 */
+    image?: string;
   }
 ): JevEdgeQuestionBundle {
   const candidates = Array.isArray(context.candidates) ? context.candidates : [];
   const edges = Object.fromEntries(candidates.map((edge) => [edge.id, edge]));
+  const imageInput = toJevImageInput(context.image);
   const minEdgeConfidence =
     Number.isFinite(Number(settings.minEdgeConfidence))
       ? Math.max(0, Math.min(1, Number(settings.minEdgeConfidence)))
@@ -767,6 +779,7 @@ export function buildJevEdgeRequest(
           goal: clip(context.goal, 4000),
           rules: [
             'Select at most one recorded evidence edge that matches the current page and instruction.',
+            imageInput ? JEV_IMAGE_SUPPLEMENT_RULES : '',
             context.planStep
               ? 'Prefer the edge that directly advances the current plan step: ' + clip(context.planStep, 300)
               : '',
@@ -786,6 +799,7 @@ export function buildJevEdgeRequest(
       },
     },
   };
+  if (imageInput) request.image = imageInput;
   return {
     request,
     edges,

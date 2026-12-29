@@ -518,6 +518,10 @@ export interface RunCtx {
   resultStore: Map<string, string>;
   resultIds: Set<string>;
   lastSnapshot: PageSnapshotLike | null;
+  /** `lastSnapshot` 对应的采集/落定时间（ms）；用于快照新鲜租约。 */
+  lastSnapshotAt?: number;
+  /** 最近一次可能改动页面的工具开始执行时间（ms）；晚于快照时间则租约作废。 */
+  lastMutationAt?: number;
   lastEvidence: string;
   lastReadFullText: string;
   publicationEvidence?: PublicationEvidenceState;

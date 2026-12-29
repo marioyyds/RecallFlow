@@ -57,7 +57,7 @@ import { handleRunStateTool } from './run-state-tools.ts';
 // C-1 拆分：权限/会话状态族（trust_site / handle_dialog）—— 它们改的是"放行规则与待决状态"。
 import { handlePermissionTool } from './permission-tools.ts';
 // C-1 拆分：截图单工具族（唯一走 CDP 的重型读操作）。
-import { takeScreenshot, saveScreenshot } from './screenshot-tool.ts';
+import { takeScreenshot, saveScreenshot, captureWithLadder } from './screenshot-tool.ts';
 // C-1 拆分：页面输入命令族（type_text / press_key / select_option / check_box / wait_for_element / get_attribute）。
 import { handlePageInputTool } from './page-input-tools.ts';
 // C-1 拆分：联网抓取与搜索族（fetch_webpage / web_search）—— 与 ./net-parse.js 是邻居。
@@ -341,6 +341,72 @@ function cdpAllowed(ctx: RunCtx | null | undefined) {
   return Boolean(ctx && ctx.settings && ctx.settings.cdpEnabled !== false && cdp.isCdpAvailable());
 }
 
+export interface JevDecisionImageResult {
+  ok: boolean;
+  dataUrl?: string;
+  bytes?: number;
+  ms: number;
+  format?: string;
+  degraded?: boolean;
+  timedOut?: boolean;
+  reason?: string;
+}
+
+/**
+ * JEV 可选截图输入专用：截当前视口 JPEG（低质量、短预算），不写截图归档，
+ * 不产生工具消息/事件/审批；失败或超时只返回 ok:false，由调用方退回纯文本决策。
+ * deps 可注入用于测试（默认用真实 CDP 与共享降质阶梯）。
+ */
+export async function captureJevDecisionImage(
+  ctx: RunCtx,
+  deps: Record<string, any> = {}
+): Promise<JevDecisionImageResult> {
+  const startedAt = Date.now();
+  const canUseCdp = deps.cdpAllowed || cdpAllowed;
+  if (!canUseCdp(ctx)) {
+    return { ok: false, ms: 0, reason: 'CDP 未启用或不可用' };
+  }
+  if (!ctx || !ctx.tabId) {
+    return { ok: false, ms: 0, reason: '无法定位当前标签页' };
+  }
+  const attempts = deps.screenshotAttempts || screenshotAttempts;
+  const budgetMs = Number(deps.budgetMs) > 0 ? Number(deps.budgetMs) : 3500;
+  try {
+    const ladder = attempts('jpeg', 55);
+    const shot = await captureWithLadder({
+      cdp: deps.cdp || cdp,
+      tabId: ctx.tabId,
+      ladder,
+      budgetMs,
+      fullPage: false,
+    });
+    if (!shot || !shot.data) {
+      return {
+        ok: false,
+        ms: Date.now() - startedAt,
+        timedOut: Boolean(shot && shot.timedOut),
+        reason: shot && shot.timedOut ? '截图超时' : '截图失败或为空',
+      };
+    }
+    const format = shot.used && shot.used.format === 'png' ? 'png' : 'jpeg';
+    return {
+      ok: true,
+      dataUrl: 'data:image/' + format + ';base64,' + shot.data,
+      bytes: Math.floor(shot.data.length * 3 / 4),
+      format,
+      ms: Date.now() - startedAt,
+      degraded: Boolean(shot.degraded),
+      timedOut: Boolean(shot.timedOut),
+    };
+  } catch (error: any) {
+    return {
+      ok: false,
+      ms: Date.now() - startedAt,
+      reason: String((error && error.message) || error),
+    };
+  }
+}
+
 // ---- 截图归档 ----
 // 已随截图族一起移到 ./screenshot-tool.js（含 SHOT_KEY / MAX_SHOTS / MAX_SHOT_B64 /
 // MAX_SHOT_STORE_CHARS 与 saveScreenshot）。**不要在这里再留一份上限常量** ——
@@ -419,6 +485,7 @@ export function recordTraceStep(
   args: Record<string, unknown>,
   res: ToolResult | null | undefined,
   observed?: {
+    browsePurpose?: string;
     beforeSnapshot?: PageSnapshotLike | null;
     afterSnapshot?: PageSnapshotLike | null;
     lane?: 'fast' | 'slow';
@@ -501,7 +568,7 @@ export function recordTraceStep(
         ok: true,
         summary: String(res.result || ''),
       },
-      planStep: String(planStep?.text || ''),
+      planStep: String(planStep?.text || observed?.browsePurpose || ''),
       planVersion: Number(ctx.planVersion) || 0,
       successPredicate: String(planStep?.successPredicate || ''),
       verification:

@@ -1,0 +1,1039 @@
+{
+  "generatedAt": "2026-12-28T06:37:00.686Z",
+  "protocol": "select|css|value / fill|css|text / check|css / click|css / done",
+  "withThinkingOff": true,
+  "maxTokens": 260,
+  "ks": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "reps": 4,
+  "results": [
+    {
+      "k": 1,
+      "rep": 0,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439806990,
+      "totalMs": 506,
+      "firstAnyMs": 420,
+      "firstContentMs": 420,
+      "firstCommandLineMs": null,
+      "commandCount": 1,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        }
+      ],
+      "content": "select|#product|coffee-b",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 9,
+        "total_tokens": 269,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 1,
+      "rep": 1,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439807703,
+      "totalMs": 437,
+      "firstAnyMs": 336,
+      "firstContentMs": 336,
+      "firstCommandLineMs": null,
+      "commandCount": 1,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        }
+      ],
+      "content": "select|#product|coffee-b",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 9,
+        "total_tokens": 269,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 1,
+      "rep": 2,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439808355,
+      "totalMs": 353,
+      "firstAnyMs": 262,
+      "firstContentMs": 262,
+      "firstCommandLineMs": null,
+      "commandCount": 1,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        }
+      ],
+      "content": "select|#product|coffee-b",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 9,
+        "total_tokens": 269,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 1,
+      "rep": 3,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439808917,
+      "totalMs": 499,
+      "firstAnyMs": 397,
+      "firstContentMs": 397,
+      "firstCommandLineMs": null,
+      "commandCount": 1,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        }
+      ],
+      "content": "select|#product|coffee-b",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 9,
+        "total_tokens": 269,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 2,
+      "rep": 0,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439809623,
+      "totalMs": 1023,
+      "firstAnyMs": 874,
+      "firstContentMs": 874,
+      "firstCommandLineMs": 1019,
+      "commandCount": 2,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 17,
+        "total_tokens": 277,
+        "prompt_tokens_details": {
+          "cached_tokens": 192,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 2,
+      "rep": 1,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439810848,
+      "totalMs": 613,
+      "firstAnyMs": 474,
+      "firstContentMs": 474,
+      "firstCommandLineMs": 613,
+      "commandCount": 2,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 17,
+        "total_tokens": 277,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 2,
+      "rep": 2,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439811662,
+      "totalMs": 522,
+      "firstAnyMs": 409,
+      "firstContentMs": 409,
+      "firstCommandLineMs": 520,
+      "commandCount": 2,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 17,
+        "total_tokens": 277,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 2,
+      "rep": 3,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439812395,
+      "totalMs": 1238,
+      "firstAnyMs": 1092,
+      "firstContentMs": 1092,
+      "firstCommandLineMs": 1209,
+      "commandCount": 2,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 17,
+        "total_tokens": 277,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 3,
+      "rep": 0,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439813844,
+      "totalMs": 466,
+      "firstAnyMs": 321,
+      "firstContentMs": 321,
+      "firstCommandLineMs": 402,
+      "commandCount": 3,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expected": "fill|#addr",
+          "actual": "fill|#addr|上海市浦东新区 1 号",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#addr",
+          "value": "上海市浦东新区 1 号",
+          "raw": "fill|#addr|上海市浦东新区 1 号"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 30,
+        "total_tokens": 290,
+        "prompt_tokens_details": {
+          "cached_tokens": 192,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 3,
+      "rep": 1,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439814516,
+      "totalMs": 494,
+      "firstAnyMs": 310,
+      "firstContentMs": 310,
+      "firstCommandLineMs": 370,
+      "commandCount": 3,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expected": "fill|#addr",
+          "actual": "fill|#addr|上海市浦东新区 1 号",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#addr",
+          "value": "上海市浦东新区 1 号",
+          "raw": "fill|#addr|上海市浦东新区 1 号"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 30,
+        "total_tokens": 290,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 3,
+      "rep": 2,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439815215,
+      "totalMs": 1057,
+      "firstAnyMs": 890,
+      "firstContentMs": 890,
+      "firstCommandLineMs": 942,
+      "commandCount": 3,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expected": "fill|#addr",
+          "actual": "fill|#addr|上海市浦东新区 1 号",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#addr",
+          "value": "上海市浦东新区 1 号",
+          "raw": "fill|#addr|上海市浦东新区 1 号"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 30,
+        "total_tokens": 290,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 3,
+      "rep": 3,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439816472,
+      "totalMs": 495,
+      "firstAnyMs": 325,
+      "firstContentMs": 325,
+      "firstCommandLineMs": 418,
+      "commandCount": 3,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expected": "fill|#addr",
+          "actual": "fill|#addr|上海市浦东新区 1 号",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#addr",
+          "value": "上海市浦东新区 1 号",
+          "raw": "fill|#addr|上海市浦东新区 1 号"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 30,
+        "total_tokens": 290,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 4,
+      "rep": 0,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439817173,
+      "totalMs": 780,
+      "firstAnyMs": 612,
+      "firstContentMs": 612,
+      "firstCommandLineMs": 707,
+      "commandCount": 4,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expected": "fill|#addr",
+          "actual": "fill|#addr|上海市浦东新区 1 号",
+          "correct": true
+        },
+        {
+          "index": 3,
+          "expected": "check|#agree",
+          "actual": "check|#agree",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#addr",
+          "value": "上海市浦东新区 1 号",
+          "raw": "fill|#addr|上海市浦东新区 1 号"
+        },
+        {
+          "cmd": "check",
+          "selector": "#agree",
+          "value": "",
+          "raw": "check|#agree"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号\ncheck|#agree",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 35,
+        "total_tokens": 295,
+        "prompt_tokens_details": {
+          "cached_tokens": 192,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 4,
+      "rep": 1,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439818158,
+      "totalMs": 986,
+      "firstAnyMs": 526,
+      "firstContentMs": 526,
+      "firstCommandLineMs": 653,
+      "commandCount": 4,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expected": "fill|#addr",
+          "actual": "fill|#addr|上海市浦东新区 1 号",
+          "correct": true
+        },
+        {
+          "index": 3,
+          "expected": "check|#agree",
+          "actual": "check|#agree",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#addr",
+          "value": "上海市浦东新区 1 号",
+          "raw": "fill|#addr|上海市浦东新区 1 号"
+        },
+        {
+          "cmd": "check",
+          "selector": "#agree",
+          "value": "",
+          "raw": "check|#agree"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号\ncheck|#agree",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 35,
+        "total_tokens": 295,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 4,
+      "rep": 2,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439819358,
+      "totalMs": 569,
+      "firstAnyMs": 381,
+      "firstContentMs": 381,
+      "firstCommandLineMs": 468,
+      "commandCount": 4,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expected": "fill|#addr",
+          "actual": "fill|#addr|上海市浦东新区 1 号",
+          "correct": true
+        },
+        {
+          "index": 3,
+          "expected": "check|#agree",
+          "actual": "check|#agree",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#addr",
+          "value": "上海市浦东新区 1 号",
+          "raw": "fill|#addr|上海市浦东新区 1 号"
+        },
+        {
+          "cmd": "check",
+          "selector": "#agree",
+          "value": "",
+          "raw": "check|#agree"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号\ncheck|#agree",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 35,
+        "total_tokens": 295,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    },
+    {
+      "k": 4,
+      "rep": 3,
+      "thinking": "off",
+      "maxTokens": 260,
+      "model": "deepseek-v4.1-flash-1214",
+      "error": null,
+      "startedAt": 1798439820138,
+      "totalMs": 548,
+      "firstAnyMs": 384,
+      "firstContentMs": 384,
+      "firstCommandLineMs": 470,
+      "commandCount": 4,
+      "exactlyK": true,
+      "checks": [
+        {
+          "index": 0,
+          "expected": "select|#product",
+          "actual": "select|#product|coffee-b",
+          "correct": true
+        },
+        {
+          "index": 1,
+          "expected": "fill|#qty",
+          "actual": "fill|#qty|2",
+          "correct": true
+        },
+        {
+          "index": 2,
+          "expected": "fill|#addr",
+          "actual": "fill|#addr|上海市浦东新区 1 号",
+          "correct": true
+        },
+        {
+          "index": 3,
+          "expected": "check|#agree",
+          "actual": "check|#agree",
+          "correct": true
+        }
+      ],
+      "allExpectedCorrect": true,
+      "commands": [
+        {
+          "cmd": "select",
+          "selector": "#product",
+          "value": "coffee-b",
+          "raw": "select|#product|coffee-b"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#qty",
+          "value": "2",
+          "raw": "fill|#qty|2"
+        },
+        {
+          "cmd": "fill",
+          "selector": "#addr",
+          "value": "上海市浦东新区 1 号",
+          "raw": "fill|#addr|上海市浦东新区 1 号"
+        },
+        {
+          "cmd": "check",
+          "selector": "#agree",
+          "value": "",
+          "raw": "check|#agree"
+        }
+      ],
+      "content": "select|#product|coffee-b\nfill|#qty|2\nfill|#addr|上海市浦东新区 1 号\ncheck|#agree",
+      "reasoningHead": "",
+      "reasoningLength": 0,
+      "finishReason": "stop",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 35,
+        "total_tokens": 295,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "image_tokens": 0,
+          "text_tokens": 260
+        }
+      }
+    }
+  ]
+}

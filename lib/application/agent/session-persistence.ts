@@ -76,6 +76,15 @@ export class RunSessionPersistence {
       deterministicFails: state.deterministicFails,
       lastProgressIter: state.lastProgressIter,
       resultIds: tail(Array.from(ctx.resultIds || []), 80),
+      browserLedger: state.browserLedger
+        ? {
+            verified: tail(state.browserLedger.verified, 80),
+            actions: tail(state.browserLedger.actions, 80),
+            handoffCount: Number(state.browserLedger.handoffCount || 0),
+            lastHandoffIter: Number(state.browserLedger.lastHandoffIter ?? -1),
+            lastFailure: String(state.browserLedger.lastFailure || '').slice(0, 200),
+          }
+        : undefined,
       ...extra,
     });
   }

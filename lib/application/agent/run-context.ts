@@ -57,6 +57,8 @@ export function createAgentRunContext(input: AgentRunContextInput): RunCtx {
     resultStore: new Map<string, string>(),
     resultIds: new Set<string>(resumed ? arrayCopy<string>(persisted.resultIds) : []),
     lastSnapshot: null,
+    lastSnapshotAt: 0,
+    lastMutationAt: 0,
     lastEvidence: '',
     lastReadFullText: '',
     mcpIndex: new Map(),

@@ -147,7 +147,33 @@ export const ENTRIES = [
   // bytes (1122.8KB). Raise to 1123KB.
   // 2026-11-13: mandatory plan verify (update_plan contract check + schema
   // wording) measured 1152085 bytes (1125KB). Raise to 1130KB.
-  { src: 'entries/background.ts', out: 'background.js', format: 'esm', budget: 1130 * 1024 },
+  // 2026-12-27: JEV decision input now prefers the current snapshot's visible
+  // text over stale lastReadFullText, and fast-lane synthetic tool exchanges
+  // are compacted into one ledger message before the slow model
+  // (agent-loop.ts + fast-lane-ledger.ts). Measured 1157624 bytes (1130.5KB),
+  // just over the old 1130KB budget. Raise to 1132KB. No new dependency.
+  // 2026-12-27: streaming early execution of leading read-only, approval-free
+  // tool calls (stream-early-tools.ts + stream-step callback + pipeline merge)
+  // adds ~6.7KB; measured 1164498 bytes (1137.2KB). Raise to 1138KB. No new dependency.
+  // 2026-12-27: snapshot freshness lease reuse + JEV connection prewarm
+  // (snapshot-lease.ts, RunCtx timestamps, prewarm GET /models) adds ~4.5KB;
+  // measured 1169083 bytes (1141.7KB). Raise to 1143KB. No new dependency.
+  // 2026-12-27: independent text-model channel for type_text generate
+  // (text-model.ts, prompt note, pipeline interception, textModel settings)
+  // adds ~11KB; measured 1180101 bytes (1152.4KB). Raise to 1153KB. No new dependency.
+  // 2026-12-27: JEV optional screenshot input (jev-image.ts, image settings,
+  // controller capture/cache, captureJevDecisionImage helper, request builders)
+  // adds ~5.1KB; measured 1185243 bytes (1157.5KB). Raise to 1159KB. No new dependency.
+  // Local /fast form matching and sequential pipeline checks add ~4 KB, no runtime dependency.
+  // Optional field matching, compact SSE mode and fresh snapshot checks add ~4.5 KB (139 modules).
+  // /browse loop, target-only grounding and shared live target identity (+3 modules, ~15 KB).
+  // 2026-12-28: default browser runtime v2 (browser-runtime.ts, browser-targeting.ts,
+  // browser-observation.ts, trace-path.ts) adds ~68 KB of in-repo orchestration code;
+  // measured 1282072 bytes (1252.0KB). Raise explicitly to 1254KB; no new dependency.
+  // 2026-12-28 follow-up (flight/travel intent rules, dense-page relevant observation,
+  // relative-date evidence check, single-scheduler legacy-lane gate) adds ~4 KB;
+  // measured 1286090 bytes (1256.0KB). Raise explicitly to 1258KB; no new dependency.
+  { src: 'entries/background.ts', out: 'background.js', format: 'esm', budget: 1258 * 1024 },
   { src: 'entries/popup.ts', out: 'popup.js', format: 'esm', budget: 38 * 1024 },
   // 536 KB：同步合并后的工具、桥接与评测设置说明，实测 530 KB。
   // 2026-10-31: shared logical readback measured 549620 bytes (537KB); 538KB.
@@ -193,7 +219,10 @@ export const ENTRIES = [
   // 2026-11-13: tab-churn guidance in tool descriptions measured 656321 bytes.
   // Raise to 642KB.
   // 2026-11-13: mandatory plan verify wording measured 660199 bytes. Raise to 647KB.
-  { src: 'entries/options.ts', out: 'options.js', format: 'esm', budget: 647 * 1024 },
+  // 2026-12-27: text-model settings block (enabled/baseUrl/apiKey/model/timeout/
+  // maxTokens) adds ~1.1KB to options.js; measured 663529 bytes (648.0KB).
+  // Raise to 650KB. No new dependency.
+  { src: 'entries/options.ts', out: 'options.js', format: 'esm', budget: 650 * 1024 },
   // 58 KB：manager 与 popup 共用 KnowledgeRepository（缓存、串行写入、外部变更订阅）。
   // 共享状态边界增加了约 3.5 KB 自包含产物；未引入新依赖。
   { src: 'entries/manager.ts', out: 'manager.js', format: 'esm', budget: 58 * 1024 },

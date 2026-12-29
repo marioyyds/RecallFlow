@@ -119,7 +119,14 @@ const OUT_FILE = path.join(ROOT, 'content.js');
 // Follow-loop fix (settledRunId: a finished run is followed exactly once; teardown
 // renders through the content signature instead of forcing) plus the same adaptive
 // paint throttle on the follower path measured 549655 bytes. Raise to 537KB.
-export const SIZE_BUDGET_BYTES = 537 * 1024;
+// 2026-12-27: shared settings now carries the textModel channel defaults/merge
+// (needed by the content script); measured 551799 bytes. Raise to 540KB; no
+// third-party dependency added.
+// Check document and control identity after actionability waits, before dispatch.
+// 2026-12-28: shared incremental observation adds page watchRevision, row-level
+// target context and event listeners (same module, no new dependency); measured
+// 544KB. Raise explicitly to 546KB.
+export const SIZE_BUDGET_BYTES = 546 * 1024;
 
 // 入口候选。TITA-75（Batch 1b）迁移完成后入口只剩 `.ts` 一份 ——
 // 同一模块 `.ts`/`.js` 双存是明令禁止的，这里不再保留 `.js` 候选；

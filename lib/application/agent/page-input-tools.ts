@@ -141,6 +141,7 @@ export async function typeText(deps: PageInputDeps, args: Record<string, unknown
     res = { ok: false, result: '输入文本失败：' + (e as Caught).message };
   }
   if (res && res.ok !== false && res.matchesIntent !== false && res.partial !== true) return res;
+  if (args.fastEmptyOnly) return { ...res, ok: false };
   // 合成输入失败 → 用 CDP 可信输入兜底（对受控组件/富文本编辑器更可靠）。
   // 子框架用 evaluateInFrame 聚焦该框架内的元素，insertText 会作用于当前焦点。
   const typeFrame = deps.frameIdFromArgs(args);

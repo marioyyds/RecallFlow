@@ -72,6 +72,38 @@
       </label>
     </section>
 
+    <section class="card" id="settings-textmodel">
+      <h2><span class="ico">✍️</span> 文本生成模型（独立通道）</h2>
+      <span class="hint">用于模型调用 <code>type_text</code> 的 <code>generate</code> 指令时生成要写入的内容；不参与规划、决策或校验。默认启用，地址 / API Key / 模型留空时沿用上面聊天模型的配置（即未单独设置时用大模型）；可单独配置更快的不思考 chat 模型。关闭开关即可显式禁用。</span>
+      <label class="field switch-field">
+        <span class="field-label">启用文本生成模型（默认使用聊天模型）</span>
+        <span class="hint">启用后，模型可令 <code>type_text</code> 的 <code>value</code> 传空字符串，并用 <code>generate</code> 描述要撰写的内容；生成后的文本仍会经过原审批与回读验证。未单独配置时使用上面聊天模型的地址 / Key / 模型。</span>
+        <input id="textmodel-enabled" type="checkbox" class="switch">
+      </label>
+      <label class="field">
+        <span class="field-label">API 地址（可选）</span>
+        <input id="textmodel-base-url" type="text" placeholder="留空 = 沿用聊天模型地址" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="field-label">API Key（可选）</span>
+        <input id="textmodel-api-key" type="password" placeholder="留空 = 沿用聊天模型 Key" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="field-label">模型（可选）</span>
+        <input id="textmodel-model" type="text" placeholder="留空 = 沿用聊天模型（建议非推理模型）" autocomplete="off">
+      </label>
+      <div class="budget-row">
+        <label class="field">
+          <span class="field-label">请求超时（毫秒）</span>
+          <input id="textmodel-timeout" type="number" min="1000" max="60000" step="1000" placeholder="15000">
+        </label>
+        <label class="field">
+          <span class="field-label">最大输出 tokens</span>
+          <input id="textmodel-max-tokens" type="number" min="32" max="8192" step="32" placeholder="1200">
+        </label>
+      </div>
+    </section>
+
     <section class="card" id="settings-jev">
       <h2><span class="ico">🧠</span> JEV 快思考</h2>
       <span class="hint">JEV 是独立的远程结构化决策模型，不负责聊天或生成最终回答；最终回答仍使用上面的聊天模型。</span>
@@ -84,6 +116,11 @@
         <span class="field-label">影子模式（推荐先启用）</span>
         <span class="hint">只记录 operation、target 和置信度，不实际执行；关闭后才会让 JEV 执行通过安全门控的快路径动作。</span>
         <input id="jev-shadow-mode" type="checkbox" class="switch">
+      </label>
+      <label class="field switch-field">
+        <span class="field-label">给 JEV 附上当前视口截图（可选）</span>
+        <span class="hint">开启后每次 JEV 决策前用 CDP 截一张当前视口 JPEG 作为辅助图像（需开启「浏览器级输入层（CDP）」）；目标是仍只能从结构化候选元素中选 ref，不能输出坐标。截图可能包含敏感页面内容，仅在信任该服务时启用；截图失败或超时会自动退回纯文本决策。</span>
+        <input id="jev-image-input" type="checkbox" class="switch">
       </label>
       <label class="field">
         <span class="field-label">API 地址 / System One 完整地址</span>
@@ -138,6 +175,11 @@
         <span class="field-label">每次最多提供候选元素</span>
         <input id="jev-max-candidates" type="number" min="5" max="100" step="1" placeholder="40">
         <span class="hint">只把最相关的有限个元素交给 JEV；增加候选会提高覆盖范围，也会增加请求延迟和成本。</span>
+      </label>
+      <label class="field">
+        <span class="field-label">快照复用租约（毫秒）</span>
+        <input id="jev-snapshot-lease" type="number" min="0" max="2000" step="50" placeholder="300">
+        <span class="hint">上一步工具刚拍到的页面快照在此时间内可直接复用于 JEV，避免重复观察；0 表示关闭。</span>
       </label>
       <div class="settings-subsection-title">Edge 决策</div>
       <label class="field">
@@ -297,6 +339,11 @@
         <span class="field-label">CDP 权限</span>
         <span class="hint">「debugger」权限在安装扩展时授予（Chrome 不支持将其设为可选权限）。若未授予，上面的浏览器级输入不可用，可在浏览器扩展详情页重新授权后刷新。</span>
       </div>
+      <label class="field switch-field">
+        <span class="field-label">浏览器运行时 v2（默认）</span>
+        <span class="hint">普通自然语言浏览器任务走统一调度器（本地规则 → 已验证路径 → 紧凑模型 → 必要时慢模型）。关闭后回滚到原慢循环。</span>
+        <input id="browser-runtime-v2" type="checkbox" class="switch">
+      </label>
       <label class="field switch-field">
         <span class="field-label">站点记忆</span>
         <span class="hint">记住本网站成功定位过的元素选择器，减少重复探索（仅存本地）</span>

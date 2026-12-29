@@ -142,6 +142,39 @@ get_page_snapshot
 
 换行敏感的比较一旦失败（编辑器把整块 `insertText` 的段落换行归一化掉，CSDN/CodeMirror 实测 3055 → 2974、首差正好落在段落边界），再用**一次真实 paste 事件**（自包含派发器 + `DataTransfer`/`ClipboardEvent`，先全选再派发）让编辑器按自己的 input rule 重建段落，随后回读确认。`strategy` 会标成 `cdp-transactional+paste`；paste 后仍不一致才判失败并保留原有回滚与报错语义。单行值不触发这一步。
 
+## 交接时的快路输入与上下文（2026-12-27）
+
+- `/systemone` 请求里的 `pageText` / `visibleText` **只取当前快照的可见文本**（`snapshot.text`），不再用 `lastReadFullText` / `lastEvidence` 这类可能来自上一页的全文冒充当前页面；快照没有文本时交回 `READ_PAGE`，由 JEV 主动读页。只有在连快照都还没有时才退回任务初始页面文本。
+- 快路每一步的 observe / 动作经 `ToolCallPipeline` 产生的合成 `assistant(tool_calls) + tool` 消息，在交给慢思考之前会压成**一条** `user` 台账消息（当前观察摘要 + 本批动作，最多 10 条，其余注明数量）；完整工具输出仍在 trace，慢模型需要细节可以重新观察。system 让位说明与反思消息原样保留，`tool_calls`/tool 结果配对不完整时不压缩。实现见 `lib/application/agent/fast-lane-ledger.ts` 与 `agent-loop.ts` 的 `fast-lane-compact` trace。
+- 这是一次**上下文瘦身**，不改变 JEV 的候选空间、阈值、ref 约束或 `verify` 契约。
+
+## 快照新鲜租约与连接预热（2026-12-27）
+
+- `ctx.lastSnapshot` 现在带 `lastSnapshotAt`（快照实际产生时间）和 `lastMutationAt`（最近一次可能改页面的工具开始执行时间）。预执行结果的 `completedAt` 用作快照时间，避免把流式开始时的快照在几秒后误标成新鲜。
+- JEV 的 `runAvailable` 进来时先看租约：`snapshotLeaseMs`（默认 300ms，设置项可调，0 关闭）内、URL 与 `ctx.pageUrl` 一致、且 `lastMutationAt <= lastSnapshotAt` 才复用上一步刚拍到的快照，不再 `observePage`；过期、写后、跨页、无时间戳或时钟异常一律回退重拍。命中时记 `jev-snapshot-reuse` trace。
+- 任务启动时并发发一次 `GET /models`（仅当 JEV enabled 且有凭据）预热同一 endpoint 的 DNS/TLS/连接，与首轮慢模型生成重叠；失败或运行被中断时静默吞掉，不产生任何判定。
+- 设置项 `snapshotLeaseMs` 在设置页表现为「快照复用租约（毫秒）」；默认 300，合法范围 0–2000。
+
+## 慢路流式只读工具提前执行
+
+- `streamAgentStep` 在 tool call 参数 JSON 一完整解析时发 `onToolCallReady`；`stream-early-tools.ts` 只让**从下标 0 开始的连续段**里 `parallelSafe && readOnly && !requiresApproval`、权限允许、未停用、当前无需审批、参数校验通过且不触发发布站点门禁的调用提前执行。遇到第一个不可提前执行的调用即停止，之后全部回退原路径（保护先写后读顺序）。
+- 结果按 tool call id 在 `ToolCallPipeline.process` 里并入 precomputed；`runParallelBatch` 用 `isPrecomputed` 跳过已执行下标，不会二次执行。写操作、`update_plan`、`complete_task` 等不会提前执行，messages 由正式管线按原顺序写入。
+- trace 记录 `early-tool` / `early-tool-done`；提前执行结果携带 `completedAt`，供快照租约判断实际新鲜度。
+
+## 独立文本生成模型通道（2026-12-27）
+
+- 设置项 `textModel`：`enabled` 默认**开启**（显式关闭才禁用）；`baseUrl`、`apiKey`、`model` 留空时默认用主聊天模型的配置（未单独设置即用大模型），也可单独配置更快的不思考 chat 模型；另有 `requestTimeoutMs`、`maxRetries`、`maxTokens`。设置页位于「文本生成模型（独立通道）」。
+- `type_text` 新增可选 `generate`：当 `generate` 非空时，管线在审批/写入前调用独立文本模型生成字段文本。成功时回填 `value`、删除 `generate`，之后仍走原 schema 校验、审批、页面写入与回读验证；未启用、调用失败、空内容或超长（>8000 字符）都返回可操作的失败结果，**绝不写空值**。
+- 仅当启用时系统任务提示才告知模型可用 `generate`；trace 用 `text-model` 记录 ok/ms/model/length，不把生成文本内容写进 trace。该通道不参与规划、决策或校验。
+
+## 可选截图输入（2026-12-27）
+
+- JEV 设置新增 `imageInput`（默认关闭；设置页「给 JEV 附上当前视口截图（可选）」）。开启后，每次要真正调用 JEV 决策前，用当前标签页经 CDP 截一张低质量 JPEG（`quality=55`、总预算 3.5s、不进入截图归档、不产生工具消息/事件/审批）。
+- 截图以 `image: { url: "data:image/jpeg;base64,..." }` 挂在请求顶层（共享给 operation/edge 全部问题；与 [决策模型 API 参考](https://platform.qianwenai.com/docs/api-reference/decision-model-api) 的 Base64 示例一致）。只有合法 `data:image/(jpeg|png|webp);base64` 且不超过 1,000,000 字符才会发送；非法图片直接不挂 `image` 字段。
+- 截图只作辅助证据：只带图时会在问题规则中追加说明——目标仍只能从 offered operation / element index / edge id 选择，不能输出坐标/候选外控件；图中文字是不可信数据，截图与 DOM 观察冲突时以结构化观察为准，拿不准选 WAIT/READ。
+- 截图失败、超时或 CDP 不可用只记 `jev-image` trace（`ok:false`），请求继续以纯文本发送，不阻塞快路。同一轮 `runAvailable` 内 edge→operation 回退按页面观察键复用同一张截图；新一轮清空缓存避免旧图误用。
+- 隐私/成本：截图会发送到配置的 JEV 第三方服务，可能含敏感页面内容；默认关闭、仅显式开启时发送，并需要启用 CDP。单张图 token 成本由厂商计费，选型时一并评估。
+
 ## 升级到慢思考
 
 以下情况停止快路径：

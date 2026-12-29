@@ -9,7 +9,6 @@ import {
   JEV_EDGE_QUESTION,
   JEV_CLICK_TARGET_QUESTION,
   JEV_OPERATION_QUESTION,
-  JEV_TYPE_TEXT_TARGET_QUESTION,
   buildJevEdgeRequest,
   buildJevFastRequest,
   interpretJevEdgeDecision,
