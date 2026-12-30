@@ -1,0 +1,200 @@
+{
+  "generatedAt": "2026-12-29T17:15:31.077Z",
+  "fixture": "/search",
+  "instruction": "搜索咖啡，排除广告，按页面顺序列出前三款商品的标题和价格",
+  "mock": "local HTTP/SSE scripted model (no external requests)",
+  "samples": 3,
+  "delayMs": 500,
+  "summary": {
+    "v2": {
+      "p50Ms": 1414,
+      "p95Ms": 1501,
+      "meanCalls": 0,
+      "runs": [
+        {
+          "calls": 0,
+          "compactCalls": 0,
+          "slowCalls": 0,
+          "classifyCalls": 0,
+          "elapsedMs": 1501,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 931.5999999046326,
+          "finalAnswerCorrect": true
+        },
+        {
+          "calls": 0,
+          "compactCalls": 0,
+          "slowCalls": 0,
+          "classifyCalls": 0,
+          "elapsedMs": 1414,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 842.9000000953674,
+          "finalAnswerCorrect": true
+        },
+        {
+          "calls": 0,
+          "compactCalls": 0,
+          "slowCalls": 0,
+          "classifyCalls": 0,
+          "elapsedMs": 1392,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 829.3999999761581,
+          "finalAnswerCorrect": true
+        }
+      ]
+    },
+    "legacy": {
+      "p50Ms": 3685,
+      "p95Ms": 3697,
+      "meanCalls": 4,
+      "runs": [
+        {
+          "calls": 4,
+          "compactCalls": 0,
+          "slowCalls": 4,
+          "classifyCalls": 0,
+          "elapsedMs": 3697,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 1373.7999999523163,
+          "finalAnswerCorrect": true
+        },
+        {
+          "calls": 4,
+          "compactCalls": 0,
+          "slowCalls": 4,
+          "classifyCalls": 0,
+          "elapsedMs": 3685,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 1379.6000000238419,
+          "finalAnswerCorrect": true
+        },
+        {
+          "calls": 4,
+          "compactCalls": 0,
+          "slowCalls": 4,
+          "classifyCalls": 0,
+          "elapsedMs": 3683,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 1368.1999999284744,
+          "finalAnswerCorrect": true
+        }
+      ]
+    }
+  },
+  "goals": {
+    "checked": [
+      "真实 DOM: __searched===1, __renderedCount===5",
+      "最终面板回答含三款标题与价格",
+      "不含被排除广告"
+    ]
+  },
+  "results": {
+    "v2": {
+      "calls": 0,
+      "compactCalls": 0,
+      "slowCalls": 0,
+      "classifyCalls": 0,
+      "elapsedMs": 1392,
+      "searched": 1,
+      "rendered": 5,
+      "query": "咖啡",
+      "queryInputMs": 829.3999999761581,
+      "finalAnswerCorrect": true
+    },
+    "legacy": {
+      "calls": 4,
+      "compactCalls": 0,
+      "slowCalls": 4,
+      "classifyCalls": 0,
+      "elapsedMs": 3683,
+      "searched": 1,
+      "rendered": 5,
+      "query": "咖啡",
+      "queryInputMs": 1368.1999999284744,
+      "finalAnswerCorrect": true
+    },
+    "unstructured": {
+      "calls": 1,
+      "elapsedMs": 2419,
+      "finalAnswerCorrect": true
+    },
+    "planner": {
+      "calls": 2,
+      "used": true
+    },
+    "formV2": {
+      "calls": 0,
+      "quantityUnchanged": true,
+      "submitted": false,
+      "product": "coffee-b",
+      "address": "上海"
+    },
+    "staleTargetV2": {
+      "searched": 0,
+      "blocked": true
+    },
+    "pageScan": {
+      "targets": [
+        [
+          "冬季",
+          4
+        ],
+        [
+          "夏季",
+          2
+        ],
+        [
+          "银杏林",
+          3
+        ]
+      ],
+      "separate": [
+        {
+          "moves": 3,
+          "elapsedMs": 1976,
+          "calls": 0
+        },
+        {
+          "moves": 1,
+          "elapsedMs": 1215,
+          "calls": 0
+        },
+        {
+          "moves": 2,
+          "elapsedMs": 1663,
+          "calls": 0
+        }
+      ],
+      "combined": {
+        "moves": 3,
+        "elapsedMs": 1961,
+        "calls": 0
+      },
+      "longPage": {
+        "found": 2,
+        "moves": 0,
+        "calls": 0
+      }
+    },
+    "flightQueryV2": {
+      "calls": 1,
+      "compactCalls": 1,
+      "classifyCalls": 0,
+      "depdate": "2026-12-31",
+      "observationHasFlights": true,
+      "finalAnswerHasEvidence": true
+    }
+  }
+}

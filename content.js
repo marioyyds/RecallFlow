@@ -757,6 +757,27 @@
   function normalizeSnapshotText(value, max = 160) {
     return String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
   }
+  function priceRows(text) {
+    if (!/[￥¥]/.test(text)) return;
+    const lists = document.querySelectorAll('[role="list"],main ul,main ol');
+    if (lists.length !== 1) return;
+    const list = lists[0];
+    if (!list.children.length || list.children.length > 30 || isPageContentExcluded(list) || list.closest('[aria-busy="true"],[aria-hidden="true"]')) return;
+    const rows = [];
+    for (const item of Array.from(list.children)) {
+      if (isPageContentExcluded(item)) continue;
+      if (!item.matches('li,[role="listitem"]') || !isVisibleElement(item) || item.matches('[aria-hidden="true"]') || item.children.length !== 2) return;
+      const [title, price] = Array.from(item.children);
+      if (!isVisibleElement(title) || !isVisibleElement(price)) return;
+      const label = title.innerText?.trim();
+      const amount = price.innerText?.trim();
+      if (!label || label.length > 100 || /[\n￥¥]/.test(label) || !/^[￥¥]\s*\d+(?:\.\d{1,2})?$/.test(amount)) return;
+      const row = label + " " + amount;
+      if (item.innerText.replace(/\s/g, "") !== row.replace(/\s/g, "")) return;
+      rows.push(row);
+    }
+    return rows;
+  }
   function isVisibleElement(el) {
     if (!el || !el.isConnected || isElementCollectExcluded(el)) return false;
     const style = window.getComputedStyle(el);
@@ -1521,6 +1542,8 @@
         capabilities: Object.keys(capabilitySummary).length ? capabilitySummary : void 0,
         runtime,
         textMode,
+        textTruncated: textMode === "start" && fullText.length > text.length,
+        priceRows: priceRows(text),
         counts: {
           interactive: nodes.length,
           shown: elements.length,
@@ -1576,6 +1599,43 @@
   }
   function resolveElementRef(el) {
     return el ? refFor(el) : null;
+  }
+
+  // lib/shared/snapshot-delta.ts
+  var keyOf = (s) => JSON.stringify([s.documentTime, s.url]);
+  function cache(id, s) {
+    if (!id || !s?.documentTime || !Array.isArray(s.elements) || s.elements.length > 100) return;
+    const rows = s.elements.map((row) => JSON.stringify(row));
+    if (rows.join("").length > 2e5) return;
+    return { id, key: keyOf(s), rows, until: Date.now() + 1e4 };
+  }
+  function temporaryBase() {
+    let last;
+    let timer;
+    return {
+      get: () => last,
+      set(value) {
+        clearTimeout(timer);
+        last = value;
+        if (value) {
+          timer = setTimeout(() => {
+            last = void 0;
+          }, 1e4);
+          timer.unref?.();
+        }
+      }
+    };
+  }
+  function makeSnapshotEncoder() {
+    const slot = temporaryBase();
+    return (s, id, base) => {
+      const prev = slot.get();
+      const last = cache(id, s);
+      slot.set(last);
+      if (!prev || !last || prev.id !== base || prev.until < Date.now() || prev.key !== last.key) return s;
+      const elements = last.rows.map((row, i) => prev.rows[i] === row ? null : s.elements[i]);
+      return { ...s, elements, reuseBase: base };
+    };
   }
 
   // lib/application/page/commands/session.ts
@@ -3291,7 +3351,7 @@
         }
       });
     }
-    await nextPaint();
+    const settled = await nextPaint();
     const after = editableValue(el) || "";
     const summary = editableTextSummary(next, after);
     const whitespaceOnly = !summary.matchesIntent && editableTextOnlyWhitespaceDiffers(next, after);
@@ -3299,6 +3359,9 @@
     const clip = (s) => JSON.stringify(String(s).slice(0, 80));
     const result = {
       ok: matched,
+      // Only a bound, still-connected control with an exact readback can skip the
+      // background's extra input delay. Preserve the normal post-action snapshot.
+      inputSettled: Boolean(params.fastEmptyOnly && params.browseIdentity && settled.settled && el.isConnected && firstTarget(params) === el && after === text),
       changed: before !== next,
       alreadySatisfied: before === next,
       valuePresent: Boolean(next),
@@ -4398,6 +4461,9 @@
     // 默认浏览器运行时 v2：普通自然语言浏览器任务走统一调度器（本地规则 →
     // 已验证路径 → 紧凑模型 → 必要时慢模型）。设为 false 回滚到原慢循环。
     browserRuntimeV2: true,
+    browserChecklist: false,
+    browserFastModel: "",
+    browserPlannerModel: "",
     // 站点记忆：按域名记住可用的元素选择器与成功动作，减少重复探索。
     siteMemoryEnabled: true,
     // 站点信任：这些 origin 上的写操作不再逐次确认（用户脚本/技能写入等高风险工具仍逐次确认）。
@@ -12655,6 +12721,7 @@
   }
 
   // entries/content.ts
+  var encodeSnapshot = makeSnapshotEncoder();
   function detectTopFrame() {
     try {
       return window.top === window;
@@ -12710,7 +12777,8 @@
         return true;
       }
       if (msg && msg.type === "kbGetPageSnapshot") {
-        sendResponse(extractPageSnapshot(msg.options || {}));
+        const snapshot = extractPageSnapshot(msg.options || {});
+        sendResponse(msg.snapshotId ? encodeSnapshot(snapshot, msg.snapshotId, msg.snapshotBase) : snapshot);
         return true;
       }
       if (msg && msg.type === "kbResolveTarget") {

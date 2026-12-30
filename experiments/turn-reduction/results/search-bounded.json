@@ -1,0 +1,160 @@
+{
+  "model": "deepseek-flash",
+  "fixture": "/search",
+  "tools": [
+    "get_page_snapshot",
+    "read_current_page",
+    "inspect_element",
+    "type_text",
+    "click_element",
+    "press_key",
+    "complete_task",
+    "update_plan"
+  ],
+  "runs": [
+    {
+      "variant": "v2",
+      "calls": [
+        {
+          "n": 1,
+          "compact": true,
+          "status": 200,
+          "ms": 454,
+          "tokens": [
+            325,
+            5
+          ]
+        },
+        {
+          "n": 2,
+          "compact": false,
+          "status": 200,
+          "ms": 1124,
+          "tokens": [
+            9931,
+            231
+          ]
+        },
+        {
+          "n": 3,
+          "compact": false,
+          "status": 200,
+          "ms": 2393,
+          "tokens": [
+            11373,
+            650
+          ]
+        }
+      ],
+      "ms": 11940,
+      "success": false
+    },
+    {
+      "variant": "legacy",
+      "calls": [],
+      "ms": 898,
+      "success": false
+    },
+    {
+      "variant": "v2",
+      "calls": [
+        {
+          "n": 4,
+          "compact": true,
+          "status": 200,
+          "ms": 461,
+          "output": "[\"done\",\"1. 哥伦比亚 慧兰 水洗 ￥88\\n2. 埃塞俄比亚 耶加雪菲 ￥108\\n3. 云南 小粒咖啡 ￥68\"]",
+          "tokens": [
+            365,
+            45
+          ]
+        }
+      ],
+      "trial": 2,
+      "ms": 2223,
+      "dom": [
+        1,
+        5
+      ],
+      "success": true
+    },
+    {
+      "variant": "legacy",
+      "calls": [
+        {
+          "n": 5,
+          "compact": false,
+          "status": 200,
+          "ms": 519,
+          "tool": "get_page_snapshot",
+          "tokens": [
+            8941,
+            79
+          ]
+        },
+        {
+          "n": 6,
+          "compact": false,
+          "status": 200,
+          "ms": 609,
+          "tool": "type_text",
+          "tokens": [
+            9561,
+            102
+          ]
+        },
+        {
+          "n": 7,
+          "compact": false,
+          "status": 200,
+          "ms": 487,
+          "tool": "press_key",
+          "tokens": [
+            9701,
+            56
+          ]
+        },
+        {
+          "n": 8,
+          "compact": false,
+          "status": 200,
+          "ms": 683,
+          "tool": "click_element",
+          "tokens": [
+            9884,
+            64
+          ]
+        },
+        {
+          "n": 9,
+          "compact": false,
+          "status": 200,
+          "ms": 695,
+          "tool": "get_page_snapshot",
+          "tokens": [
+            10094,
+            114
+          ]
+        },
+        {
+          "n": 10,
+          "compact": false,
+          "status": 200,
+          "ms": 1182,
+          "tool": "read_current_page",
+          "tokens": [
+            10914,
+            289
+          ]
+        }
+      ],
+      "trial": 2,
+      "ms": 6276,
+      "dom": [
+        1,
+        5
+      ],
+      "success": false
+    }
+  ]
+}

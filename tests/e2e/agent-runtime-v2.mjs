@@ -8,6 +8,7 @@ import {
   launchExtension,
   closeExtension,
   configureSettings,
+  createFreshPanelSession,
   openFixturePage,
   sendInstruction,
   waitForRunEnd,
@@ -20,13 +21,26 @@ const AD_TOKEN = '咖啡器具大促';
 
 let mode = 'v2';
 let counters = { total: 0, compact: 0, slow: 0, classify: 0, tokens: 0 };
-const bodies = [];
+const samples = Number(process.env.RF_AB_SAMPLES ?? 1);
+const delayMs = Number(process.env.RF_AB_DELAY_MS ?? 0);
+assert.ok(Number.isInteger(samples) && samples >= 1 && samples <= 50);
+assert.ok(Number.isInteger(delayMs) && delayMs >= 0 && delayMs <= 3000);
+const runs = { v2: [], legacy: [] };
+function summarize(rows) {
+  const sorted = rows.map(r => r.elapsedMs).sort((a,b) => a-b);
+  const percentile = p => sorted[Math.ceil(p * sorted.length)-1];
+  return {
+    p50Ms: percentile(0.5), p95Ms: percentile(0.95),
+    meanCalls: rows.reduce((n,r) => n + r.calls, 0) / rows.length,
+    runs: rows,
+  };
+}
 let lastCompactBody = null;
 let lastCompactText = '';
 
 function resetCounters() {
   counters = { total: 0, compact: 0, slow: 0, classify: 0, tokens: 0 };
-  bodies.length = 0;
+
   lastCompactBody = null;
   lastCompactText = '';
 }
@@ -142,6 +156,28 @@ function flightPage(depdate) {
 }
 
 const mock = http.createServer((req, res) => {
+  if (req.method === 'GET' && req.url === '/long-page') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(`<!doctype html><title>长页补读</title><main><p>春季 票号 A17</p>
+      ${'<p>展览介绍与开放时间，参观路线见入口标牌。</p>'.repeat(280)}
+      <p>银杏林 票号 Z94</p></main><button type="button" onclick="window.clicked=true">下一页</button>`);
+    return;
+  }
+  if (req.method === 'GET' && req.url === '/pages') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(`<!doctype html><title>分页测试</title><main>第1页 春季</main>
+      <button type="button">下一页</button><script>
+        window.moves = 0;
+        document.querySelector('button').onclick = () => {
+          const n = ++window.moves;
+          history.pushState(null, '', '?page=' + (n+1));
+          setTimeout(() => {
+            document.querySelector('main').textContent = ['第2页 夏季','第3页 银杏林','第4页 冬季'][n-1];
+          }, 350);
+        };
+      </script>`);
+    return;
+  }
   if (req.method === 'GET' && String(req.url || '').startsWith('/flights')) {
     const depdate = new URL(req.url, 'http://127.0.0.1').searchParams.get('depdate') || '';
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -157,7 +193,7 @@ const mock = http.createServer((req, res) => {
   req.on('data', (chunk) => {
     raw += chunk;
   });
-  req.on('end', () => {
+  req.on('end', async () => {
     let body = {};
     try {
       body = JSON.parse(raw);
@@ -167,8 +203,12 @@ const mock = http.createServer((req, res) => {
       return;
     }
     counters.total += 1;
-    bodies.push(body);
+    if (delayMs) await new Promise(resolve => setTimeout(resolve, delayMs));
     const messages = Array.isArray(body.messages) ? body.messages : [];
+    if (body.model === 'mock-checklist' && body.max_tokens === 128 && !body.tools) {
+      sseContent(res, ['[1,2]']);
+      return;
+    }
     const lastUser = [...messages].reverse().find((m) => m && m.role === 'user');
     const lastContent = lastUser && typeof lastUser.content === 'string' ? lastUser.content : '';
     let parsedCompact = null;
@@ -223,80 +263,106 @@ try {
     verifierEnabled: false,
   };
 
-  // ---- 新默认路径：无前缀、真实扩展面板输入 ----
+  // Alternate order to distribute warm-up effects across both paths.
+  for (let i = 0; i < samples; i++) {
+    for (const variant of i % 2 ? ['legacy', 'v2'] : ['v2', 'legacy']) {
+      await createFreshPanelSession(ctx);
+      mode = variant;
+      await configureSettings(ctx, { ...baseOverrides, browserRuntimeV2: mode === 'v2' });
+      const page = await openFixturePage(ctx, '/search');
+      resetCounters();
+      await page.evaluate(() => {
+        window.__inputStart = performance.now();
+        document.addEventListener('input', e => {
+          if (e.target.value === '咖啡') window.__queryMs ??= performance.now() - window.__inputStart;
+        }, true);
+      });
+      const startedAt = performance.now();
+      await sendInstruction(page, GOAL);
+      await page.waitForFunction(() => window.__searched === 1 && window.__renderedCount === 5,
+        null, { timeout: 30000 });
+      await waitForRunEnd(page, 30000);
+      const elapsedMs = Math.round(performance.now() - startedAt);
+      const panelText = await page.locator(PANEL + ' .panel').innerText();
+      let offset = 0;
+      for (const token of EXPECTED) {
+        const index = panelText.indexOf(token, offset);
+        assert.ok(index >= 0, mode + ' 回答缺少或顺序错误 ' + token);
+        offset = index + token.length;
+      }
+      assert.ok(!panelText.includes(AD_TOKEN), '最终回答不应包含被排除的广告');
+      const dom = await page.evaluate(() => ({
+        searched: window.__searched, rendered: window.__renderedCount,
+        query: window.__lastQuery, queryInputMs: window.__queryMs,
+      }));
+      assert.equal(dom.query, '咖啡');
+      assert.equal(dom.searched, 1);
+      assert.equal(dom.rendered, 5);
+      assert.ok(Number.isFinite(dom.queryInputMs));
+      if (mode === 'v2') {
+        assert.equal(counters.total, 0, '结构显式的有序列表应从当前页面直接作答');
+      } else {
+        assert.equal(counters.slow, 4);
+        assert.equal(counters.total, 4);
+      }
+      const row = {
+        calls: counters.total, compactCalls: counters.compact, slowCalls: counters.slow,
+        classifyCalls: counters.classify, elapsedMs, ...dom, finalAnswerCorrect: true,
+      };
+      runs[mode].push(row);
+      results[mode] = row;
+      console.log('OK', mode, i + 1, JSON.stringify(row));
+      await page.close();
+    }
+  }
+
+  // Same content and goal without the list role: the compact fallback must still work.
+  await createFreshPanelSession(ctx);
   await configureSettings(ctx, { ...baseOverrides, browserRuntimeV2: true });
   {
     const page = await openFixturePage(ctx, '/search');
+    await page.evaluate(() => document.querySelector('#results').removeAttribute('role'));
     resetCounters();
     mode = 'v2';
-    const startedAt = Date.now();
+    const start = performance.now();
     await sendInstruction(page, GOAL);
-    await page.waitForFunction(
-      () => window.__searched === 1 && window.__renderedCount === 5,
-      null,
-      { timeout: 20000 }
-    );
-    await waitForRunEnd(page, 20000);
-    const elapsedMs = Date.now() - startedAt;
-    const panelText = await page.locator(PANEL + ' .panel').innerText();
-    for (const token of EXPECTED) {
-      assert.ok(panelText.includes(token), '面板最终回答缺少 ' + token);
-    }
-    assert.ok(!panelText.includes(AD_TOKEN), '最终回答不应包含被排除的广告');
-    assert.equal(await page.evaluate(() => window.__lastQuery), '咖啡');
-    assert.equal(counters.compact, 1, '默认路径应只调用一次紧凑模型回答');
-    assert.equal(counters.slow, 0, '默认路径不应退回慢模型');
-    assert.equal(counters.classify, 0, '关键词高置信度不应调用意图分类模型');
-    assert.equal(counters.total, 1, '总模型请求应只有一次');
-    assert.equal(lastCompactBody && lastCompactBody.max_tokens, 260);
-    assert.equal(lastCompactBody && lastCompactBody.tools, undefined);
-    const status = await page.evaluate(() => document.title);
-    results.v2 = {
-      calls: counters.total,
-      compactCalls: counters.compact,
-      slowCalls: counters.slow,
-      classifyCalls: counters.classify,
-      elapsedMs,
-      searched: await page.evaluate(() => window.__searched),
-      rendered: await page.evaluate(() => window.__renderedCount),
-      finalAnswerCorrect: true,
-      pageTitle: status,
-      snapshotRequests: bodies.filter((b) => JSON.stringify(b).includes('"max_tokens":260')).length,
-    };
-    console.log('OK 默认路径（无前缀）', JSON.stringify(results.v2));
+    await page.waitForFunction(() => document.querySelector('#__kb-ai-host')?.shadowRoot?.textContent?.includes('￥68'));
+    await waitForRunEnd(page, 30000);
+    const elapsedMs = Math.round(performance.now() - start);
+    const answer = await page.locator(PANEL + ' .panel').innerText();
+    assert.ok(EXPECTED.every((term) => answer.includes(term)) && !answer.includes(AD_TOKEN));
+    assert.equal(counters.total, 1);
+    assert.equal(counters.compact, 1);
+    assert.equal(await page.evaluate(() => window.__searched), 1);
+    results.unstructured = { calls: counters.total, elapsedMs, finalAnswerCorrect: true };
+    console.log('OK 非结构化搜索回退', JSON.stringify(results.unstructured));
     await page.close();
   }
 
-  // ---- 旧路径对照（回滚开关）：同一夹具、同一目标与断言，脚本化慢模型 ----
-  await configureSettings(ctx, { ...baseOverrides, browserRuntimeV2: false });
+  // Exercise the opt-in planner separately so it cannot affect the A/B baseline.
+  await createFreshPanelSession(ctx);
+  await configureSettings(ctx, {
+    ...baseOverrides, browserRuntimeV2: true, browserChecklist: true,
+    browserFastModel: 'mock-fast', browserPlannerModel: 'mock-checklist',
+  });
   {
     const page = await openFixturePage(ctx, '/search');
+    // Removing the semantic list structure must keep the model fallback available.
+    await page.evaluate(() => document.querySelector('#results').removeAttribute('role'));
     resetCounters();
-    mode = 'legacy';
-    const startedAt = Date.now();
+    mode = 'v2';
     await sendInstruction(page, GOAL);
-    await page.waitForFunction(
-      () => window.__searched === 1 && window.__renderedCount === 5,
-      null,
-      { timeout: 30000 }
-    );
+    await page.waitForFunction(() => window.__searched === 1 && window.__renderedCount === 5);
     await waitForRunEnd(page, 30000);
-    const elapsedMs = Date.now() - startedAt;
-    const panelText = await page.locator(PANEL + ' .panel').innerText();
-    for (const token of EXPECTED) {
-      assert.ok(panelText.includes(token), '旧路径面板最终回答缺少 ' + token);
-    }
-    results.legacy = {
-      calls: counters.total,
-      compactCalls: counters.compact,
-      slowCalls: counters.slow,
-      classifyCalls: counters.classify,
-      elapsedMs,
-      searched: await page.evaluate(() => window.__searched),
-      rendered: await page.evaluate(() => window.__renderedCount),
-      finalAnswerCorrect: true,
-    };
-    console.log('OK 旧路径对照', JSON.stringify(results.legacy));
+    assert.equal(lastCompactBody.model, 'mock-fast');
+    assert.equal(lastCompactBody.max_tokens, 260);
+    assert.equal(lastCompactBody.tools, undefined);
+    assert.equal(counters.total, 2);
+    assert.equal(counters.classify, 0);
+    const checklist = JSON.parse(lastCompactBody.messages.at(-1).content).verificationChecklist;
+    results.planner = { calls: counters.total, used: Boolean(checklist) };
+    if (checklist) assert.deepEqual(checklist, GOAL.split('，').slice(1));
+    console.log('OK 后台只读规划与独立模型配置', JSON.stringify(results.planner));
     await page.close();
   }
 
@@ -350,6 +416,59 @@ try {
     assert.equal(await page.evaluate(() => window.__searched), 0, '改名后的按钮不得被过期动作点击');
     results.staleTargetV2 = { searched: 0, blocked: true };
     console.log('OK 动态页面：按钮改名后过期点击被拒绝');
+    await page.close();
+  }
+
+  {
+    const targets = [['冬季', 4], ['夏季', 2], ['银杏林', 3]];
+    async function measureScan(items) {
+      await createFreshPanelSession(ctx);
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '/pages');
+      resetCounters();
+      const start = performance.now();
+      await sendInstruction(page, '逐页查找' + items.map(([word]) => '「' + word + '」').join('、') + '，最多4页');
+      await page.waitForFunction(
+        count => window.moves === count && document.querySelector('#__kb-ai-host')?.shadowRoot?.textContent?.includes('页面摘录'),
+        Math.max(...items.map(([,n]) => n)) - 1, { timeout: 15000 }
+      );
+      await waitForRunEnd(page, 20000);
+      const elapsedMs = Math.round(performance.now() - start);
+      const panel = await page.locator(PANEL + ' .panel').innerText();
+      let offset = 0;
+      for (const [word, number] of items) {
+        const pos = panel.indexOf('在第 ' + number + ' 页找到「' + word + '」', offset);
+        assert.ok(pos >= offset, panel.slice(-400));
+        offset = pos + 1;
+      }
+      const moves = await page.evaluate(() => window.moves);
+      assert.equal(moves, Math.max(...items.map(([,n]) => n)) - 1);
+      assert.equal(counters.total, 0);
+      await page.close();
+      return { moves, elapsedMs, calls: counters.total };
+    }
+    const separate = [];
+    for (const item of targets) separate.push(await measureScan([item]));
+    const combined = await measureScan(targets);
+    results.pageScan = { targets, separate, combined };
+    console.log('OK 多目标逐页查找', JSON.stringify(results.pageScan));
+    await createFreshPanelSession(ctx);
+    const page = await ctx.newPage();
+    await page.goto(baseUrl + '/long-page');
+    resetCounters();
+    await sendInstruction(page, '逐页查找「春季」、「银杏林」，最多2页');
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('#__kb-ai-host')?.shadowRoot?.textContent || '';
+      return panel.includes('Z94') || panel.includes('未找到') || panel.includes('已停止');
+    }, null, { timeout: 15000 });
+    await waitForRunEnd(page, 20000);
+    const answer = await page.locator(PANEL + ' .panel').innerText();
+    assert.ok(answer.includes('在第 1 页找到「春季」') && answer.includes('A17') &&
+      answer.includes('在第 1 页找到「银杏林」') && answer.includes('Z94'), answer.slice(-500));
+    assert.equal(await page.evaluate(() => Boolean(window.clicked)), false);
+    assert.equal(counters.total, 0);
+    results.pageScan.longPage = { found: 2, moves: 0, calls: 0 };
+    console.log('OK 长页首尾证据完整，零翻页');
     await page.close();
   }
 
@@ -407,13 +526,15 @@ try {
     fixture: '/search',
     instruction: GOAL,
     mock: 'local HTTP/SSE scripted model (no external requests)',
-    samples: 1,
+    samples, delayMs,
+    summary: { v2: summarize(runs.v2), legacy: summarize(runs.legacy) },
     goals: {
       checked: ['真实 DOM: __searched===1, __renderedCount===5', '最终面板回答含三款标题与价格', '不含被排除广告'],
     },
     results,
   };
-  const out = path.resolve('experiments/turn-reduction/results/agent-runtime-v2-ab.json');
+  const suffix = process.env.RF_AB_SMOKE ? '-smoke' : delayMs ? '-' + delayMs + 'ms' : '';
+  const out = path.resolve(process.env.RF_AB_SMOKE ? '.e2e-out' : 'experiments/turn-reduction/results', 'agent-runtime-v2-ab' + suffix + '.json');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n');
   console.log('A/B 报告已写入', out);

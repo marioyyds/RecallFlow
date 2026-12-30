@@ -160,6 +160,9 @@ export const AI_SETTINGS_DEFAULTS = {
   // 默认浏览器运行时 v2：普通自然语言浏览器任务走统一调度器（本地规则 →
   // 已验证路径 → 紧凑模型 → 必要时慢模型）。设为 false 回滚到原慢循环。
   browserRuntimeV2: true,
+  browserChecklist: false,
+  browserFastModel: '',
+  browserPlannerModel: '',
   // 站点记忆：按域名记住可用的元素选择器与成功动作，减少重复探索。
   siteMemoryEnabled: true,
   // 站点信任：这些 origin 上的写操作不再逐次确认（用户脚本/技能写入等高风险工具仍逐次确认）。

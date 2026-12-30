@@ -173,7 +173,11 @@ export const ENTRIES = [
   // 2026-12-28 follow-up (flight/travel intent rules, dense-page relevant observation,
   // relative-date evidence check, single-scheduler legacy-lane gate) adds ~4 KB;
   // measured 1286090 bytes (1256.0KB). Raise explicitly to 1258KB; no new dependency.
-  { src: 'entries/background.ts', out: 'background.js', format: 'esm', budget: 1258 * 1024 },
+  // Read-only checklist, model routing snapshot delta decoding and opt-in visual verification. No external dependencies.
+  // Bounded page traversal, progress ledger and stale batch checks.
+  // Multi-target evidence collection and targeted reads on truncated pages.
+  // Shared task progress and ordered price evidence verification.
+  { src: 'entries/background.ts', out: 'background.js', format: 'esm', budget: 1276 * 1024 },
   { src: 'entries/popup.ts', out: 'popup.js', format: 'esm', budget: 38 * 1024 },
   // 536 KB：同步合并后的工具、桥接与评测设置说明，实测 530 KB。
   // 2026-10-31: shared logical readback measured 549620 bytes (537KB); 538KB.
@@ -222,7 +226,8 @@ export const ENTRIES = [
   // 2026-12-27: text-model settings block (enabled/baseUrl/apiKey/model/timeout/
   // maxTokens) adds ~1.1KB to options.js; measured 663529 bytes (648.0KB).
   // Raise to 650KB. No new dependency.
-  { src: 'entries/options.ts', out: 'options.js', format: 'esm', budget: 650 * 1024 },
+  // Browser model settings and shared tool snapshot reader.
+  { src: 'entries/options.ts', out: 'options.js', format: 'esm', budget: 652 * 1024 },
   // 58 KB：manager 与 popup 共用 KnowledgeRepository（缓存、串行写入、外部变更订阅）。
   // 共享状态边界增加了约 3.5 KB 自包含产物；未引入新依赖。
   { src: 'entries/manager.ts', out: 'manager.js', format: 'esm', budget: 58 * 1024 },
@@ -262,7 +267,8 @@ export const ENTRIES = [
   // 2026-11-13: mandatory plan verify (contract check in update_plan + skill
   // template now carries verify + schema wording) measured 579004 bytes.
   // Raise to 567KB; no dependency added.
-  { src: 'entries/skills-page.ts', out: 'skills-page.js', format: 'esm', budget: 567 * 1024 },
+  // The skills page bundles the shared tool snapshot reader too.
+  { src: 'entries/skills-page.ts', out: 'skills-page.js', format: 'esm', budget: 569 * 1024 },
   { src: 'entries/userscripts.ts', out: 'userscripts.js', format: 'esm', budget: 27 * 1024 },
   // 两个产物不在仓库根的：`lib/userscript/manager.js:237` 与 `module-references`
   // 的豁免清单都按这两个字面路径找它们。

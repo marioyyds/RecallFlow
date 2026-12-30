@@ -11,6 +11,8 @@
 // 打成单文件 `content.js`（classic 脚本、自包含、无任何动态 import），manifest 只加载产物。
 // 产物是构建物 —— **不要手工编辑 content.js**，改这里然后重新构建。
 import * as pageText from '../lib/application/page/page-text.ts';
+import { makeSnapshotEncoder } from '../lib/shared/snapshot-delta.ts';
+const encodeSnapshot = makeSnapshotEncoder();
 import * as commands from '../lib/ui/page/commands.ts';
 import * as picker from '../lib/ui/page/picker.ts';
 import * as debugCapture from '../lib/ui/page/debug-capture.ts';
@@ -102,7 +104,8 @@ export function initContentScript() {
       return true;
     }
     if (msg && msg.type === 'kbGetPageSnapshot') {
-      sendResponse(pageText.extractPageSnapshot(msg.options || {}));
+      const snapshot = pageText.extractPageSnapshot(msg.options || {});
+      sendResponse(msg.snapshotId ? encodeSnapshot(snapshot, msg.snapshotId, msg.snapshotBase) : snapshot);
       return true;
     }
     if (msg && msg.type === 'kbResolveTarget') {

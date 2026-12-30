@@ -126,7 +126,8 @@ const OUT_FILE = path.join(ROOT, 'content.js');
 // 2026-12-28: shared incremental observation adds page watchRevision, row-level
 // target context and event listeners (same module, no new dependency); measured
 // 544KB. Raise explicitly to 546KB.
-export const SIZE_BUDGET_BYTES = 546 * 1024;
+// Collect bounded visible title/price pairs for ordered list answers.
+export const SIZE_BUDGET_BYTES = 548 * 1024;
 
 // 入口候选。TITA-75（Batch 1b）迁移完成后入口只剩 `.ts` 一份 ——
 // 同一模块 `.ts`/`.js` 双存是明令禁止的，这里不再保留 `.js` 候选；

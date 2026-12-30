@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-29T16:56:02.489Z",
+  "fixture": "/pages",
+  "renderDelayMs": 350,
+  "separateTotals": {
+    "moves": 6,
+    "elapsedMs": 4844,
+    "calls": 0
+  },
+  "targets": [
+    [
+      "冬季",
+      4
+    ],
+    [
+      "夏季",
+      2
+    ],
+    [
+      "银杏林",
+      3
+    ]
+  ],
+  "separate": [
+    {
+      "moves": 3,
+      "elapsedMs": 2001,
+      "calls": 0
+    },
+    {
+      "moves": 1,
+      "elapsedMs": 1229,
+      "calls": 0
+    },
+    {
+      "moves": 2,
+      "elapsedMs": 1614,
+      "calls": 0
+    }
+  ],
+  "combined": {
+    "moves": 3,
+    "elapsedMs": 1999,
+    "calls": 0
+  },
+  "longPage": {
+    "found": 2,
+    "moves": 0,
+    "calls": 0
+  }
+}

@@ -868,6 +868,16 @@ test('回答包含被排除内容：拒绝并重试一次，仍不合格则交�
   assert.equal(controller.typed.length, 1);
   assert.equal(controller.clicks.length, 1);
   assert.ok(traces.some((entry) => entry.phase === 'runtime-verify' && entry.ok === false));
+  const streams = traces.filter((entry) => entry.phase === 'runtime-stream');
+  assert.equal(streams.length, 2);
+  for (const timing of streams) {
+    assert.ok(timing.completed && timing.firstChunkMs !== null && timing.firstChunkMs >= 0);
+    assert.ok(timing.streamMs >= timing.firstChunkMs && timing.queueDrainMs >= 0);
+  }
+  const tools = traces.filter((entry) => entry.phase === 'runtime-tool');
+  assert.ok(tools.some((entry) => entry.tool === 'get_page_snapshot'));
+  assert.ok(tools.some((entry) => entry.tool === 'type_text'));
+  assert.ok(tools.every((entry) => entry.durationMs >= 0 && !('args' in entry)));
 });
 
 test('用户停止与预算耗尽：立即停止，不产生任何写入', async () => {
@@ -926,4 +936,272 @@ test('审批拒绝或动作失败：不重试、不继续写，报告已完成�
     signal: new AbortController().signal,
   });
   assert.notEqual(again.kind, 'completed');
+});
+
+import { startChecklist } from '../lib/application/agent/browser-checklist.ts';
+
+test('后台规划挂起时快模型仍能独立完成，结束即取消；两条请求均不携带工具', async t => {
+  const controller = createPageController();
+  const { state, pipeline } = createRuntimeState(searchGoal, controller, {
+    settings: { browserChecklist: true, browserFastModel: 'quick', browserPlannerModel: 'planner' },
+  });
+  wireController(controller, state);
+  attachSearchController(controller);
+  let planning;
+  const models = [];
+  t.mock.method(globalThis, 'fetch', async (_, init) => {
+    const body = JSON.parse(init.body);
+    models.push(body.model);
+    assert.equal(body.tools, undefined);
+    if (body.model === 'planner') {
+      assert.equal(body.max_tokens, 128);
+      planning = init.signal;
+      return new Promise((_, reject) => planning.addEventListener('abort', () => reject(planning.reason)));
+    }
+    assert.equal(planning.aborted, false);
+    const items = JSON.parse(body.messages.at(-1).content).text.split('\n')
+      .filter(line => /[￥¥]\s*\d/.test(line) && !line.includes('广告')).slice(0, 3);
+    return sse([JSON.stringify(['done', items.join('\n')])]);
+  });
+  const outcome = await runBrowserRuntime(state, {
+    toolPipeline: pipeline, persist: async () => {}, signal: new AbortController().signal,
+  });
+  assert.equal(outcome.kind, 'completed');
+  assert.deepEqual(models, ['planner', 'quick']);
+  assert.ok(planning.aborted);
+});
+
+test('清单只允许目标子句，换文档永久作废，低预算和简单任务不请求', async t => {
+  const { state } = createRuntimeState(searchGoal, createPageController());
+  const page = { documentTime: 1, url: 'https://fixture.invalid/' };
+  const ctrl = new AbortController();
+  const fetch = t.mock.method(globalThis, 'fetch', async () => sse(['[1,2]']));
+  assert.equal(startChecklist(state, '查询天气', page, ctrl.signal), undefined);
+  state.budget.maxTotalTokens = 100;
+  assert.equal(startChecklist(state, searchGoal, page, ctrl.signal), undefined);
+  assert.equal(fetch.mock.callCount(), 0);
+  state.budget.maxTotalTokens = 10000;
+  const task = startChecklist(state, searchGoal, page, ctrl.signal);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(task.read(page), searchGoal.split('，').slice(1));
+  assert.equal(state.totalTokens, 20);
+  assert.equal(task.read({ ...page, documentTime: 2 }), undefined);
+  assert.equal(task.read(page), undefined);
+  fetch.mock.mockImplementation(async () => sse(['["click",0]']));
+  const invalid = startChecklist(state, searchGoal, page, ctrl.signal);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(invalid.read(page), undefined);
+  invalid.close();
+});
+
+import { makeSnapshotEncoder, makeSnapshotReader } from '../lib/shared/snapshot-delta.ts';
+
+test('增量快照：复用相同控件，变更、删除、切页、损坏基线仍重建最新状态', async () => {
+  const encode = makeSnapshotEncoder();
+  const read = makeSnapshotReader();
+  let page = { documentTime: 1, url: 'fixture', elements: [{ ref: 'a' }, { ref: 'b' }, { ref: 'c' }] };
+  let wire;
+  const send = async (id, base) => (wire = encode(structuredClone(page), id, base));
+  const first = await read(1, send);
+  first.elements[0].ref = 'modified';
+  page = { ...page, elements: [{ ref: 'a' }, { ref: 'b', disabled: true }] };
+  assert.deepEqual(await read(1, send), page);
+  assert.equal(wire.elements[0], null);
+  assert.equal(wire.elements[1].disabled, true);
+  page.documentTime++;
+  assert.deepEqual(await read(1, send), page);
+  assert.equal(wire.reuseBase, undefined);
+  assert.deepEqual(await read(2, send), page);
+  assert.equal(wire.reuseBase, undefined);
+  let calls = 0;
+  assert.deepEqual(await read(2, async id => {
+    calls++;
+    return id ? { ...page, reuseBase: 'invalid', elements: [null] } : page;
+  }), page);
+  assert.equal(calls, 2);
+});
+
+test('显式截图核验只使用本轮截图，失败不重放页面动作', async t => {
+  let verdict;
+  t.mock.method(globalThis, 'fetch', async (_, init) => {
+    const body = JSON.parse(init.body);
+    if (body.max_tokens === 64) {
+      assert.equal(body.tools, undefined);
+      assert.equal(body.messages.at(-1).content[0].image_url.url, 'data:image/png;base64,AQ==');
+      return sse([verdict]);
+    }
+    const items = JSON.parse(body.messages.at(-1).content).text.split('\n')
+      .filter(line => /[￥¥]\s*\d/.test(line) && !line.includes('广告')).slice(0, 3);
+    return sse([JSON.stringify(['done', items.join('\n')])]);
+  });
+  for (verdict of ['YES', 'NO', 'YES and more', 'missing']) {
+    const controller = createPageController();
+    const { state, pipeline } = createRuntimeState(searchGoal + '，截图核验', controller);
+    wireController(controller, state);
+    attachSearchController(controller);
+    state.tools.push({ function: { name: 'take_screenshot' } });
+    const handle = controller.handle;
+    controller.handle = async (name, args) => {
+      if (name !== 'take_screenshot') return handle(name, args);
+      if (verdict !== 'missing') state.messages.push({ role: 'user', content: [
+        { type: 'image_url', image_url: { url: 'data:image/png;base64,AQ==' } },
+      ] });
+      return { ok: true };
+    };
+    const outcome = await runBrowserRuntime(state, {
+      toolPipeline: pipeline, persist: async () => {}, signal: new AbortController().signal,
+    });
+    assert.equal(outcome.kind, verdict === 'YES' ? 'completed' : 'failed', JSON.stringify(outcome));
+    assert.equal(controller.clicks.length, 1);
+    assert.equal(state.ranToolNames.filter(n => n === 'take_screenshot').length, 1);
+  }
+});
+
+test('逐页查找按新文档重定位，限制页数、拒绝回环与跨站，恢复不重放', async () => {
+  async function scan(pages, limit = 4, persisted, href, delay = false) {
+    const controller = createPageController();
+    const { state, pipeline } = createRuntimeState('逐页查找「银杏林」，最多' + limit + '页', controller);
+    state.persisted = persisted;
+    let i = 0;
+    let reads = 0;
+    controller.handle = async (name, args) => {
+      if (name === 'click_element') {
+        assert.equal(args.ref, 'next-' + i);
+        i++;
+        reads = 0;
+      } else assert.equal(name, 'get_page_snapshot');
+      controller.ctx.lastSnapshot = {
+        ...controller.snapshot(), documentTime: 100 + i, url: 'https://fixture.invalid/' + i,
+        text: delay && i && reads++ < 2 ? pages[i-1] : pages[i], elements: [{ ...controller.elements()[1], ref: 'next-' + i,
+          label: '下一页', type: 'button', tag: href ? 'a' : 'button', href }],
+      };
+      return { ok: true };
+    };
+    const outcome = await runBrowserRuntime(state, {
+      toolPipeline: pipeline, persist: async () => {}, signal: new AbortController().signal,
+    });
+    return { outcome, i, browserLedger: state.browserLedger };
+  }
+  const success = await scan(['春季','夏季','银杏林']);
+  const late = await scan(['春季','银杏林'], 2, null, null, true);
+  assert.equal(late.i, 1);
+  assert.equal(late.outcome.kind, 'completed');
+  assert.equal(success.i, 2);
+  assert.match(success.outcome.summary, /第 3 页找到/);
+  const restored = await scan(['春季'], 4, success);
+  assert.equal(restored.i, 0);
+  assert.equal(restored.outcome.kind, 'failed');
+  const loop = await scan(['春季','夏季','春季']);
+  assert.equal(loop.i, 2);
+  assert.match(loop.outcome.error, /重复/);
+  const capped = await scan(['春季','夏季','银杏林'], 2);
+  assert.equal(capped.i, 1);
+  assert.match(capped.outcome.summary, /未找到/);
+  const foreign = await scan(['春季'], 4, null, 'https://other.invalid/page');
+  assert.equal(foreign.i, 0);
+  assert.equal(foreign.outcome.kind, 'failed');
+});
+
+test('紧凑模型点击未获确认时直接失败，不交给慢模型重试', async t => {
+  const controller = createPageController();
+  const { state, pipeline } = createRuntimeState('列出当前页面的商品', controller);
+  attachSearchController(controller);
+  const handle = controller.handle;
+  let clicks = 0;
+  controller.handle = async (name, args) => {
+    if (name !== 'click_element') return handle(name, args);
+    clicks++;
+    return { ok: false };
+  };
+  t.mock.method(globalThis, 'fetch', async () => sse(['["click",1]']));
+  const outcome = await runBrowserRuntime(state, {
+    toolPipeline: pipeline, persist: async () => {}, signal: new AbortController().signal,
+  });
+  assert.equal(clicks, 1);
+  assert.equal(outcome.kind, 'failed');
+});
+
+import { localListAnswer } from '../lib/application/agent/browser-evidence.ts';
+import { trackSteps } from '../lib/application/agent/browser-progress.ts';
+
+test('步骤进度：值和勾选状态分别确认，恢复不重放，待办不包含输入值', () => {
+  const steps = [
+    { op: 'fill', label: '搜索', value: '咖啡' },
+    { op: 'check', label: '邮寄', checked: true },
+  ];
+  const verified = new Set();
+  const progress = trackSteps(steps, verified);
+  progress.confirm({ ...steps[0], value:'茶' });
+  assert.equal(progress.next(), steps[0]);
+  assert.deepEqual(progress.pending(), [['fill','搜索'], ['check','邮寄']]);
+  progress.confirm(steps[0]);
+  const resume = trackSteps(steps, new Set(verified));
+  assert.equal(resume.next(), steps[1]);
+  resume.confirm({ op:'check', label:'邮寄', value:'false' });
+  assert.equal(resume.done(), false);
+  resume.confirm({ op:'check', label:'邮寄', value:'true' });
+  assert.equal(resume.done(), true);
+  assert.deepEqual(resume.pending(), []);
+});
+
+test('商品列表逐行核对标题、价格和顺序，证据不充分则不直接作答', () => {
+  const plan = parseLocalBrowserPlan(searchGoal);
+  const priceRows = RESULTS_TEXT.split('\n').slice(1);
+  const snapshot = { text: RESULTS_TEXT, priceRows };
+  const good = localListAnswer(snapshot, searchGoal, plan);
+  assert.equal(good, '1. ' + priceRows[0] + '\n2. ' + priceRows[1] + '\n3. ' + priceRows[3]);
+  for (const wrong of [
+    good.replace('￥88','￥108').replace('菲 ￥108','菲 ￥88'),
+    good.split('\n').reverse().join('\n'), good + '\n' + priceRows[2],
+    good.replace('￥88','￥8'), good.replace('云南','虚构'),
+  ]) assert.equal(verifyAnswerEvidence(wrong, snapshot, searchGoal, plan).ok, false);
+  assert.equal(verifyAnswerEvidence(good.replace('￥88','￥8'), { text: RESULTS_TEXT }, searchGoal, plan).ok, false);
+  for (const change of [
+    { textTruncated:true }, { priceRows:undefined }, { priceRows:priceRows.slice(0,2) },
+    { text:RESULTS_TEXT.replace('￥108','￥109') }, { priceRows:[...priceRows].reverse() },
+  ]) assert.equal(localListAnswer({ ...snapshot,...change }, searchGoal, plan), undefined);
+  assert.equal(localListAnswer(snapshot, searchGoal + '，并推荐一款', plan), undefined);
+});
+
+test('站内搜索以最新结构化列表直接收尾，无网络请求或重复点击', async t => {
+  const controller = createPageController();
+  const snapshot = controller.snapshot;
+  controller.snapshot = () => ({ ...snapshot(), priceRows:controller.searched ? RESULTS_TEXT.split('\n').slice(1) : undefined });
+  const { state, pipeline, traces } = createRuntimeState(searchGoal,controller);
+  attachSearchController(controller);
+  const http = t.mock.method(globalThis, 'fetch', async () => assert.fail('不应发请求'));
+  const result = await runBrowserRuntime(state,{ toolPipeline:pipeline, persist:async () => {},signal:new AbortController().signal });
+  assert.equal(result.kind,'completed');
+  assert.equal(http.mock.callCount(),0);
+  assert.equal(controller.clicks.length,1);
+  assert.match(result.summary,/云南 小粒咖啡 ￥68/);
+  assert.doesNotMatch(result.summary,/广告/);
+  assert.ok(traces.some(entry => entry.reason === 'verified-list'));
+});
+
+test('紧凑模型只能消费本轮给出的控件，不能重复提交已完成的搜索', async t => {
+  const controller = createPageController();
+  const { state, pipeline } = createRuntimeState(searchGoal,controller);
+  attachSearchController(controller);
+  let controls;
+  t.mock.method(globalThis, 'fetch', async (_, init) => {
+    controls = JSON.parse(JSON.parse(init.body).messages.at(-1).content).controls;
+    return sse(['["click",1]']);
+  });
+  const result = await runBrowserRuntime(state,{toolPipeline:pipeline,persist:async()=>{},signal:new AbortController().signal});
+  assert.equal(result.kind,'failed');
+  assert.equal(controls.some(([id])=>id===1),false);
+  assert.equal(controller.clicks.length,1);
+  assert.equal(controller.typed.length,1);
+});
+
+test('紧凑模型同一批重复消费输入框时只执行第一条', async t => {
+  const controller = createPageController();
+  const { state, pipeline } = createRuntimeState('在页面上把关键词处理一下，咖啡',controller);
+  attachSearchController(controller);
+  t.mock.method(globalThis, 'fetch', async () => sse(['["fill",0,"咖啡"]','["fill",0,"咖啡"]']));
+  const result = await runBrowserRuntime(state,{toolPipeline:pipeline,persist:async()=>{},signal:new AbortController().signal});
+  assert.equal(result.kind,'failed');
+  assert.equal(controller.typed.length,1);
+  assert.equal(controller.clicks.length,0);
 });

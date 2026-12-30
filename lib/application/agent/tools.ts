@@ -34,6 +34,7 @@ import { sendTabMessageWithInjection } from '../../shared/content-script-bridge.
 import { stripHtmlTags as stripTags, extractHtmlTitle, readBounded, decodeBuffer, searchWeb, isAbortLikeError, describeFetchError, citationTitleFor } from './net-parse.ts';
 // 页面动作的验证字段：从本模块抽出后在这里再导出（见文件的 export {...} from）。
 import { buildActionVerification, observedChange, verifyPageAction, snapshotChanged } from './page-action-verify.ts';
+import { makeSnapshotReader } from '../../shared/snapshot-delta.ts';
 // 这三个也随 net-parse 搬出，再导出以保持既有导入路径可用。
 export { isAbortLikeError, describeFetchError, citationTitleFor };
 // 跨域框架的 ref 解析与分批：同上，再导出以保持既有导入路径（tests/frame-routing.test.mjs 用它）。
@@ -639,9 +640,12 @@ async function bindSessionTab(tabId: number) {
   } catch (e) {}
 }
 
+const readTopSnapshot = /* @__PURE__ */ makeSnapshotReader();
 async function getPageSnapshot(tabId: number, options: Record<string, unknown> = {}): Promise<PageSnapshotLike | null> {
   if (!tabId) return null;
-  const snapshot = await sendTabMessage(tabId, { type: 'kbGetPageSnapshot', options }, options.frameId as number | undefined);
+  const send = async (snapshotId?: string, snapshotBase?: string) =>
+    sendTabMessage(tabId, { type: 'kbGetPageSnapshot', options, snapshotId, snapshotBase }, options.frameId as number | undefined);
+  const snapshot = options.frameId == null ? await readTopSnapshot(tabId, send) : await send();
   return snapshot && snapshot.version ? (snapshot as PageSnapshotLike) : null;
 }
 
@@ -674,7 +678,9 @@ async function executeContentAction(
   const response = await sendTabMessage(tabId, msg, frameId);
   if (!response) return toolError('PAGE_UNREACHABLE', '页面内容脚本无响应或尚未注入。');
   if (response.ok === false) return toolError('PAGE_ACTION_FAILED', response.error || response.result || ('页面动作失败：' + action));
-  if (options.delayMs) await new Promise((resolve) => setTimeout(resolve, options.delayMs));
+  const confirmedInput = action === 'type_text' && response.inputSettled === true &&
+    response.matchesIntent === true && response.partial === false;
+  if (options.delayMs && !confirmedInput) await new Promise((resolve) => setTimeout(resolve, options.delayMs));
   let after = shouldVerify ? await getPageSnapshot(tabId, { maxElements: 50, maxText: 1600, frameId }).catch(() => null) : null;
   if (shouldVerify && !after && before) {
     const tab = await chrome.tabs.get(tabId).catch(() => null);

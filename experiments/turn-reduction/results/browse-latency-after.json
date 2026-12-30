@@ -1,0 +1,121 @@
+{
+  "samples": 5,
+  "medians": {
+    "v2": {
+      "elapsedMs": 1490,
+      "inputMs": 78,
+      "clickMs": 396,
+      "resultsMs": 522,
+      "answerMs": 776
+    },
+    "browse": {
+      "elapsedMs": 1369,
+      "inputMs": 82,
+      "clickMs": 288,
+      "resultsMs": 412,
+      "answerMs": 626
+    }
+  },
+  "runs": [
+    {
+      "variant": "v2",
+      "elapsedMs": 1490,
+      "calls": 0,
+      "searched": 1,
+      "inputMs": 174,
+      "clickMs": 396,
+      "resultsMs": 522,
+      "answerMs": 776
+    },
+    {
+      "variant": "browse",
+      "elapsedMs": 1384,
+      "calls": 0,
+      "searched": 1,
+      "inputMs": 87,
+      "clickMs": 291,
+      "resultsMs": 415,
+      "answerMs": 634
+    },
+    {
+      "variant": "browse",
+      "elapsedMs": 1351,
+      "calls": 0,
+      "searched": 1,
+      "inputMs": 79,
+      "clickMs": 281,
+      "resultsMs": 403,
+      "answerMs": 620
+    },
+    {
+      "variant": "v2",
+      "elapsedMs": 1618,
+      "calls": 0,
+      "searched": 1,
+      "inputMs": 77,
+      "clickMs": 538,
+      "resultsMs": 659,
+      "answerMs": 873
+    },
+    {
+      "variant": "v2",
+      "elapsedMs": 1393,
+      "calls": 0,
+      "searched": 1,
+      "inputMs": 78,
+      "clickMs": 283,
+      "resultsMs": 408,
+      "answerMs": 620
+    },
+    {
+      "variant": "browse",
+      "elapsedMs": 1373,
+      "calls": 0,
+      "searched": 1,
+      "inputMs": 80,
+      "clickMs": 284,
+      "resultsMs": 408,
+      "answerMs": 626
+    },
+    {
+      "variant": "browse",
+      "elapsedMs": 1352,
+      "calls": 0,
+      "searched": 1,
+      "inputMs": 108,
+      "clickMs": 301,
+      "resultsMs": 428,
+      "answerMs": 640
+    },
+    {
+      "variant": "v2",
+      "elapsedMs": 1380,
+      "calls": 0,
+      "searched": 1,
+      "inputMs": 81,
+      "clickMs": 294,
+      "resultsMs": 417,
+      "answerMs": 623
+    },
+    {
+      "variant": "v2",
+      "elapsedMs": 1603,
+      "calls": 0,
+      "searched": 1,
+      "inputMs": 75,
+      "clickMs": 526,
+      "resultsMs": 651,
+      "answerMs": 851
+    },
+    {
+      "variant": "browse",
+      "elapsedMs": 1369,
+      "calls": 0,
+      "searched": 1,
+      "inputMs": 82,
+      "clickMs": 288,
+      "resultsMs": 412,
+      "answerMs": 620
+    }
+  ]
+}

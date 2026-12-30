@@ -1,0 +1,491 @@
+{
+  "samples": 5,
+  "medians": {
+    "v2": {
+      "elapsedMs": 1411,
+      "inputMs": 90,
+      "clickMs": 305,
+      "resultsMs": 432,
+      "answerMs": 653
+    },
+    "browse": {
+      "elapsedMs": 1376,
+      "inputMs": 83,
+      "clickMs": 295,
+      "resultsMs": 416,
+      "answerMs": 627
+    }
+  },
+  "runs": [
+    {
+      "variant": "v2",
+      "elapsedMs": 1506,
+      "calls": 0,
+      "searched": 1,
+      "messages": [
+        [
+          "kbGetPageSnapshot",
+          0,
+          40
+        ],
+        [
+          "kbGetPageSnapshot",
+          50,
+          6
+        ],
+        [
+          "kbTypeText",
+          56,
+          192
+        ],
+        [
+          "kbGetPageSnapshot",
+          249,
+          5
+        ],
+        [
+          "kbGetPageSnapshot",
+          266,
+          2
+        ],
+        [
+          "kbPageCommand",
+          269,
+          326
+        ],
+        [
+          "kbGetPageSnapshot",
+          597,
+          4
+        ]
+      ],
+      "inputMs": 173,
+      "clickMs": 386,
+      "resultsMs": 522,
+      "answerMs": 737
+    },
+    {
+      "variant": "browse",
+      "elapsedMs": 1376,
+      "calls": 0,
+      "searched": 1,
+      "messages": [
+        [
+          "kbGetPageSnapshot",
+          0,
+          35
+        ],
+        [
+          "kbGetPageSnapshot",
+          42,
+          2
+        ],
+        [
+          "kbTypeText",
+          44,
+          191
+        ],
+        [
+          "kbGetPageSnapshot",
+          235,
+          4
+        ],
+        [
+          "kbGetPageSnapshot",
+          243,
+          5
+        ],
+        [
+          "kbPageCommand",
+          248,
+          313
+        ],
+        [
+          "kbGetPageSnapshot",
+          563,
+          4
+        ]
+      ],
+      "inputMs": 87,
+      "clickMs": 291,
+      "resultsMs": 415,
+      "answerMs": 627
+    },
+    {
+      "variant": "browse",
+      "elapsedMs": 1405,
+      "calls": 0,
+      "searched": 1,
+      "messages": [
+        [
+          "kbGetPageSnapshot",
+          0,
+          40
+        ],
+        [
+          "kbGetPageSnapshot",
+          44,
+          3
+        ],
+        [
+          "kbTypeText",
+          48,
+          208
+        ],
+        [
+          "kbGetPageSnapshot",
+          256,
+          7
+        ],
+        [
+          "kbGetPageSnapshot",
+          268,
+          4
+        ],
+        [
+          "kbPageCommand",
+          273,
+          308
+        ],
+        [
+          "kbGetPageSnapshot",
+          582,
+          13
+        ]
+      ],
+      "inputMs": 83,
+      "clickMs": 308,
+      "resultsMs": 431,
+      "answerMs": 647
+    },
+    {
+      "variant": "v2",
+      "elapsedMs": 1342,
+      "calls": 0,
+      "searched": 1,
+      "messages": [
+        [
+          "kbGetPageSnapshot",
+          0,
+          41
+        ],
+        [
+          "kbGetPageSnapshot",
+          50,
+          4
+        ],
+        [
+          "kbTypeText",
+          54,
+          186
+        ],
+        [
+          "kbGetPageSnapshot",
+          240,
+          2
+        ],
+        [
+          "kbGetPageSnapshot",
+          248,
+          4
+        ],
+        [
+          "kbPageCommand",
+          252,
+          309
+        ],
+        [
+          "kbGetPageSnapshot",
+          561,
+          2
+        ]
+      ],
+      "inputMs": 85,
+      "clickMs": 282,
+      "resultsMs": 407,
+      "answerMs": 603
+    },
+    {
+      "variant": "v2",
+      "elapsedMs": 1503,
+      "calls": 0,
+      "searched": 1,
+      "messages": [
+        [
+          "kbGetPageSnapshot",
+          0,
+          37
+        ],
+        [
+          "kbGetPageSnapshot",
+          41,
+          4
+        ],
+        [
+          "kbTypeText",
+          46,
+          204
+        ],
+        [
+          "kbGetPageSnapshot",
+          250,
+          105
+        ],
+        [
+          "kbGetPageSnapshot",
+          373,
+          4
+        ],
+        [
+          "kbPageCommand",
+          378,
+          318
+        ],
+        [
+          "kbGetPageSnapshot",
+          698,
+          4
+        ]
+      ],
+      "inputMs": 90,
+      "clickMs": 421,
+      "resultsMs": 545,
+      "answerMs": 761
+    },
+    {
+      "variant": "browse",
+      "elapsedMs": 1362,
+      "calls": 0,
+      "searched": 1,
+      "messages": [
+        [
+          "kbGetPageSnapshot",
+          0,
+          36
+        ],
+        [
+          "kbGetPageSnapshot",
+          38,
+          6
+        ],
+        [
+          "kbTypeText",
+          44,
+          200
+        ],
+        [
+          "kbGetPageSnapshot",
+          245,
+          4
+        ],
+        [
+          "kbGetPageSnapshot",
+          253,
+          4
+        ],
+        [
+          "kbPageCommand",
+          257,
+          314
+        ],
+        [
+          "kbGetPageSnapshot",
+          572,
+          3
+        ]
+      ],
+      "inputMs": 81,
+      "clickMs": 295,
+      "resultsMs": 416,
+      "answerMs": 622
+    },
+    {
+      "variant": "browse",
+      "elapsedMs": 1387,
+      "calls": 0,
+      "searched": 1,
+      "messages": [
+        [
+          "kbGetPageSnapshot",
+          0,
+          38
+        ],
+        [
+          "kbGetPageSnapshot",
+          43,
+          3
+        ],
+        [
+          "kbTypeText",
+          46,
+          185
+        ],
+        [
+          "kbGetPageSnapshot",
+          231,
+          4
+        ],
+        [
+          "kbGetPageSnapshot",
+          239,
+          4
+        ],
+        [
+          "kbPageCommand",
+          244,
+          322
+        ],
+        [
+          "kbGetPageSnapshot",
+          568,
+          3
+        ]
+      ],
+      "inputMs": 78,
+      "clickMs": 276,
+      "resultsMs": 401,
+      "answerMs": 621
+    },
+    {
+      "variant": "v2",
+      "elapsedMs": 1377,
+      "calls": 0,
+      "searched": 1,
+      "messages": [
+        [
+          "kbGetPageSnapshot",
+          0,
+          41
+        ],
+        [
+          "kbGetPageSnapshot",
+          44,
+          7
+        ],
+        [
+          "kbTypeText",
+          51,
+          185
+        ],
+        [
+          "kbGetPageSnapshot",
+          236,
+          5
+        ],
+        [
+          "kbGetPageSnapshot",
+          247,
+          6
+        ],
+        [
+          "kbPageCommand",
+          253,
+          324
+        ],
+        [
+          "kbGetPageSnapshot",
+          578,
+          5
+        ]
+      ],
+      "inputMs": 83,
+      "clickMs": 286,
+      "resultsMs": 416,
+      "answerMs": 632
+    },
+    {
+      "variant": "v2",
+      "elapsedMs": 1411,
+      "calls": 0,
+      "searched": 1,
+      "messages": [
+        [
+          "kbGetPageSnapshot",
+          0,
+          45
+        ],
+        [
+          "kbGetPageSnapshot",
+          49,
+          2
+        ],
+        [
+          "kbTypeText",
+          51,
+          193
+        ],
+        [
+          "kbGetPageSnapshot",
+          245,
+          4
+        ],
+        [
+          "kbGetPageSnapshot",
+          256,
+          4
+        ],
+        [
+          "kbPageCommand",
+          260,
+          323
+        ],
+        [
+          "kbGetPageSnapshot",
+          585,
+          5
+        ]
+      ],
+      "inputMs": 96,
+      "clickMs": 305,
+      "resultsMs": 432,
+      "answerMs": 653
+    },
+    {
+      "variant": "browse",
+      "elapsedMs": 1354,
+      "calls": 0,
+      "searched": 1,
+      "messages": [
+        [
+          "kbGetPageSnapshot",
+          0,
+          37
+        ],
+        [
+          "kbGetPageSnapshot",
+          42,
+          4
+        ],
+        [
+          "kbTypeText",
+          46,
+          194
+        ],
+        [
+          "kbGetPageSnapshot",
+          240,
+          3
+        ],
+        [
+          "kbGetPageSnapshot",
+          250,
+          5
+        ],
+        [
+          "kbPageCommand",
+          255,
+          317
+        ],
+        [
+          "kbGetPageSnapshot",
+          574,
+          4
+        ]
+      ],
+      "inputMs": 86,
+      "clickMs": 295,
+      "resultsMs": 421,
+      "answerMs": 632
+    }
+  ]
+}

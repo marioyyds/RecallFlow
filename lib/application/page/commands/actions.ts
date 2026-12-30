@@ -386,7 +386,7 @@ async function cmdTypeText(params: any) {
   // 回读实际值。原先只声称「已清空并输入 N 个字符」，**不回读** —— 于是当最终值出现
   // 意外前缀（实测 `a冒烟测试 smoke-test 123`）时，无法判断是工具没清干净，
   // 还是别处（宏回放里的 press_key？）写进去的。不回读就无法归因，只能靠猜。
-  await nextPaint();
+  const settled = await nextPaint();
   const after = editableValue(el) || '';
   const summary = editableTextSummary(next, after);
   // 只差换行/空白 = 编辑器把段落结构归一化了，内容没丢：按成功处理并说明，
@@ -396,6 +396,10 @@ async function cmdTypeText(params: any) {
   const clip = (s: any) => JSON.stringify(String(s).slice(0, 80));
   const result = {
     ok: matched,
+    // Only a bound, still-connected control with an exact readback can skip the
+    // background's extra input delay. Preserve the normal post-action snapshot.
+    inputSettled: Boolean(params.fastEmptyOnly && params.browseIdentity && settled.settled &&
+      el.isConnected && firstTarget(params) === el && after === text),
     changed: before !== next,
     alreadySatisfied: before === next,
     valuePresent: Boolean(next),

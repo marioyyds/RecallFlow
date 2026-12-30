@@ -163,6 +163,8 @@ export interface PageSnapshot {
   /** 由 hashSnapshot 事后补上（构造时先不给，避免多出一个空串字段） */
   fingerprint?: string;
   textMode?: 'start' | 'relevant' | 'none';
+  textTruncated?: boolean;
+  priceRows?: string[];
   error?: string;
 }
 
@@ -362,6 +364,32 @@ const INTERACTIVE_ROLES = new Set([
 
 function normalizeSnapshotText(value: unknown, max: number = 160): string {
   return String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+function priceRows(text: string): string[] | undefined {
+  if (!/[￥¥]/.test(text)) return;
+  const lists = document.querySelectorAll('[role="list"],main ul,main ol');
+  if (lists.length !== 1) return;
+  const list = lists[0];
+  if (!list.children.length || list.children.length > 30 || isPageContentExcluded(list) ||
+      list.closest('[aria-busy="true"],[aria-hidden="true"]')) return;
+  const rows: string[] = [];
+  for (const item of Array.from(list.children)) {
+    // Use the same exclusions as extractPageText (e.g. ad containers).
+    if (isPageContentExcluded(item)) continue;
+    if (!item.matches('li,[role="listitem"]') || !isVisibleElement(item) ||
+        item.matches('[aria-hidden="true"]') || item.children.length !== 2) return;
+    const [title, price] = Array.from(item.children);
+    if (!isVisibleElement(title) || !isVisibleElement(price)) return;
+    const label = (title as HTMLElement).innerText?.trim();
+    const amount = (price as HTMLElement).innerText?.trim();
+    if (!label || label.length > 100 || /[\n￥¥]/.test(label) ||
+        !/^[￥¥]\s*\d+(?:\.\d{1,2})?$/.test(amount)) return;
+    const row = label + ' ' + amount;
+    if ((item as HTMLElement).innerText.replace(/\s/g, '') !== row.replace(/\s/g, '')) return;
+    rows.push(row);
+  }
+  return rows;
 }
 
 function isVisibleElement(el: Element): boolean {
@@ -1291,6 +1319,8 @@ export function extractPageSnapshot(
       capabilities: Object.keys(capabilitySummary).length ? capabilitySummary : undefined,
       runtime,
       textMode,
+      textTruncated: textMode === 'start' && fullText.length > text.length,
+      priceRows: priceRows(text),
       counts: {
         interactive: nodes.length,
         shown: elements.length,

@@ -122,7 +122,7 @@ export async function streamAgentStep(
     name: string;
     args: Record<string, unknown>;
   }) => void,
-  mode?: 'field-match' | 'browse'
+  mode?: 'field-match' | 'browse' | 'checklist' | 'visual-check'
 ) {
   const url = settings.baseUrl.replace(/\/+$/, '') + '/chat/completions';
   // 出站消毒（**所有模型请求都从这里走**，所以兜底放在这一处最省）。
@@ -177,7 +177,7 @@ export async function streamAgentStep(
   }
 
   if (mode) {
-    body.max_tokens = mode === 'browse' ? 260 : 64;
+    body.max_tokens = mode === 'browse' ? 260 : mode === 'checklist' ? 128 : 64;
     body.temperature = 0;
     if (/deepseek/i.test(settings.model)) body.thinking = { type: 'disabled' };
   }

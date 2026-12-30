@@ -345,6 +345,19 @@
         <input id="browser-runtime-v2" type="checkbox" class="switch">
       </label>
       <label class="field switch-field">
+        <span class="field-label">后台只读规划（实验）</span>
+        <span class="hint">多条件查询可并发增加一次模型请求，整理核验清单。可能产生额外费用。</span>
+        <input id="browser-checklist" type="checkbox" class="switch">
+      </label>
+      <label class="field">
+        <span class="field-label">浏览器快速模型</span>
+        <input id="browser-fast-model" type="text" placeholder="同一接口的模型名，留空使用主模型">
+      </label>
+      <label class="field">
+        <span class="field-label">后台规划模型</span>
+        <input id="browser-planner-model" type="text" placeholder="同一接口的模型名，留空使用主模型">
+      </label>
+      <label class="field switch-field">
         <span class="field-label">站点记忆</span>
         <span class="hint">记住本网站成功定位过的元素选择器，减少重复探索（仅存本地）</span>
         <input id="site-memory" type="checkbox" class="switch">

@@ -94,6 +94,9 @@ async function load() {
   $('cdp-enabled').checked = s.cdpEnabled !== false;
   $('site-memory').checked = s.siteMemoryEnabled !== false;
   $('browser-runtime-v2').checked = s.browserRuntimeV2 !== false;
+  $('browser-checklist').checked = s.browserChecklist === true;
+  $('browser-fast-model').value = s.browserFastModel || '';
+  $('browser-planner-model').value = s.browserPlannerModel || '';
   $('verifier-enabled').checked = s.verifierEnabled !== false;
   $('trusted-sites').value = (s.trustedSites || []).join('\n');
   $('tool-approval').checked = s.toolApproval !== false;
@@ -805,6 +808,9 @@ function collectSettings() {
     cdpEnabled: $('cdp-enabled').checked,
     siteMemoryEnabled: $('site-memory').checked,
     browserRuntimeV2: $('browser-runtime-v2').checked,
+    browserChecklist: $('browser-checklist').checked,
+    browserFastModel: $('browser-fast-model').value.trim(),
+    browserPlannerModel: $('browser-planner-model').value.trim(),
     verifierEnabled: $('verifier-enabled').checked,
     trustedSites: $('trusted-sites').value.split(/\r?\n/).map((x: string) => x.trim()).filter(Boolean),
     toolApproval: $('tool-approval').checked,

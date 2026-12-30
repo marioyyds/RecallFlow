@@ -1,0 +1,152 @@
+{
+  "generatedAt": "2026-12-29T16:21:34.610Z",
+  "fixture": "/search",
+  "instruction": "搜索咖啡，排除广告，按页面顺序列出前三款商品的标题和价格",
+  "mock": "local HTTP/SSE scripted model (no external requests)",
+  "samples": 3,
+  "delayMs": 500,
+  "summary": {
+    "v2": {
+      "p50Ms": 2145,
+      "p95Ms": 2390,
+      "meanCalls": 1,
+      "runs": [
+        {
+          "calls": 1,
+          "compactCalls": 1,
+          "slowCalls": 0,
+          "classifyCalls": 0,
+          "elapsedMs": 2390,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 1123.1999999284744,
+          "finalAnswerCorrect": true
+        },
+        {
+          "calls": 1,
+          "compactCalls": 1,
+          "slowCalls": 0,
+          "classifyCalls": 0,
+          "elapsedMs": 2145,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 895.7000000476837,
+          "finalAnswerCorrect": true
+        },
+        {
+          "calls": 1,
+          "compactCalls": 1,
+          "slowCalls": 0,
+          "classifyCalls": 0,
+          "elapsedMs": 2110,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 853.3999999761581,
+          "finalAnswerCorrect": true
+        }
+      ]
+    },
+    "legacy": {
+      "p50Ms": 3646,
+      "p95Ms": 3711,
+      "meanCalls": 4,
+      "runs": [
+        {
+          "calls": 4,
+          "compactCalls": 0,
+          "slowCalls": 4,
+          "classifyCalls": 0,
+          "elapsedMs": 3646,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 1348.6999999284744,
+          "finalAnswerCorrect": true
+        },
+        {
+          "calls": 4,
+          "compactCalls": 0,
+          "slowCalls": 4,
+          "classifyCalls": 0,
+          "elapsedMs": 3711,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 1414.2999999523163,
+          "finalAnswerCorrect": true
+        },
+        {
+          "calls": 4,
+          "compactCalls": 0,
+          "slowCalls": 4,
+          "classifyCalls": 0,
+          "elapsedMs": 3635,
+          "searched": 1,
+          "rendered": 5,
+          "query": "咖啡",
+          "queryInputMs": 1350.7000000476837,
+          "finalAnswerCorrect": true
+        }
+      ]
+    }
+  },
+  "goals": {
+    "checked": [
+      "真实 DOM: __searched===1, __renderedCount===5",
+      "最终面板回答含三款标题与价格",
+      "不含被排除广告"
+    ]
+  },
+  "results": {
+    "v2": {
+      "calls": 1,
+      "compactCalls": 1,
+      "slowCalls": 0,
+      "classifyCalls": 0,
+      "elapsedMs": 2110,
+      "searched": 1,
+      "rendered": 5,
+      "query": "咖啡",
+      "queryInputMs": 853.3999999761581,
+      "finalAnswerCorrect": true
+    },
+    "legacy": {
+      "calls": 4,
+      "compactCalls": 0,
+      "slowCalls": 4,
+      "classifyCalls": 0,
+      "elapsedMs": 3635,
+      "searched": 1,
+      "rendered": 5,
+      "query": "咖啡",
+      "queryInputMs": 1350.7000000476837,
+      "finalAnswerCorrect": true
+    },
+    "planner": {
+      "calls": 2,
+      "used": true
+    },
+    "formV2": {
+      "calls": 0,
+      "quantityUnchanged": true,
+      "submitted": false,
+      "product": "coffee-b",
+      "address": "上海"
+    },
+    "staleTargetV2": {
+      "searched": 0,
+      "blocked": true
+    },
+    "flightQueryV2": {
+      "calls": 1,
+      "compactCalls": 1,
+      "classifyCalls": 0,
+      "depdate": "2026-12-31",
+      "observationHasFlights": true,
+      "finalAnswerHasEvidence": true
+    }
+  }
+}

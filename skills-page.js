@@ -4093,6 +4093,53 @@ function verifyPageAction(command2, before, after, response) {
   };
 }
 
+// lib/shared/snapshot-delta.ts
+var keyOf = (s) => JSON.stringify([s.documentTime, s.url]);
+function cache(id, s) {
+  if (!id || !s?.documentTime || !Array.isArray(s.elements) || s.elements.length > 100) return;
+  const rows = s.elements.map((row) => JSON.stringify(row));
+  if (rows.join("").length > 2e5) return;
+  return { id, key: keyOf(s), rows, until: Date.now() + 1e4 };
+}
+function temporaryBase() {
+  let last;
+  let timer;
+  return {
+    get: () => last,
+    set(value) {
+      clearTimeout(timer);
+      last = value;
+      if (value) {
+        timer = setTimeout(() => {
+          last = void 0;
+        }, 1e4);
+        timer.unref?.();
+      }
+    }
+  };
+}
+function makeSnapshotReader() {
+  const slot = temporaryBase();
+  let tab = 0;
+  return async (tabId, send) => {
+    const last = slot.get();
+    const prev = tab === tabId && last && last.until >= Date.now() ? last : void 0;
+    const id = crypto.randomUUID();
+    let s = await send(id, prev?.id);
+    if (s?.reuseBase) {
+      if (!prev || prev.id !== s.reuseBase || prev.key !== keyOf(s) || !Array.isArray(s.elements) || s.elements.some((row, i) => row === null && !prev.rows[i])) {
+        return send();
+      }
+      const { reuseBase, ...full } = s;
+      full.elements = s.elements.map((row, i) => row === null ? JSON.parse(prev.rows[i]) : row);
+      s = full;
+    }
+    tab = tabId;
+    slot.set(cache(id, s));
+    return s;
+  };
+}
+
 // lib/application/agent/target-frame.ts
 function parseRef(ref) {
   const m = String(ref || "").match(/^f(\d+):(.*)$/);
@@ -4619,7 +4666,7 @@ function summarizeRunTrace(entries) {
   const list = Array.isArray(entries) ? entries : [];
   const tools = list.filter((e) => e && e.phase === "tool");
   const turns = list.filter((e) => e && e.phase === "turn-timing");
-  const cache = list.filter((e) => e && e.phase === "cache");
+  const cache2 = list.filter((e) => e && e.phase === "cache");
   const jev = list.filter((e) => e && e.phase === "jev");
   const jevShadow = jev.filter((e) => e.mode === "shadow");
   const jevLive = jev.filter((e) => e.mode === "live");
@@ -4635,8 +4682,8 @@ function summarizeRunTrace(entries) {
   const complete = list.find((e) => e && e.phase === "complete") || {};
   const byTool = {};
   for (const t of tools) byTool[t.name] = (byTool[t.name] || 0) + 1;
-  const hit = cache.reduce((n, e) => n + num(e.hit), 0);
-  const miss = cache.reduce((n, e) => n + num(e.miss), 0);
+  const hit = cache2.reduce((n, e) => n + num(e.hit), 0);
+  const miss = cache2.reduce((n, e) => n + num(e.miss), 0);
   const totalMs = turns.reduce((n, e) => n + num(e.totalMs), 0);
   return {
     rounds: turns.length,
@@ -6818,9 +6865,11 @@ async function bindSessionTab(tabId) {
   } catch (e) {
   }
 }
+var readTopSnapshot = /* @__PURE__ */ makeSnapshotReader();
 async function getPageSnapshot(tabId, options = {}) {
   if (!tabId) return null;
-  const snapshot = await sendTabMessage(tabId, { type: "kbGetPageSnapshot", options }, options.frameId);
+  const send = async (snapshotId, snapshotBase) => sendTabMessage(tabId, { type: "kbGetPageSnapshot", options, snapshotId, snapshotBase }, options.frameId);
+  const snapshot = options.frameId == null ? await readTopSnapshot(tabId, send) : await send();
   return snapshot && snapshot.version ? snapshot : null;
 }
 async function waitForTabReady(tabId, timeoutMs = 8e3) {
@@ -6841,7 +6890,8 @@ async function executeContentAction(tabId, action, message, options = {}) {
   const response = await sendTabMessage(tabId, msg, frameId);
   if (!response) return toolError("PAGE_UNREACHABLE", "\u9875\u9762\u5185\u5BB9\u811A\u672C\u65E0\u54CD\u5E94\u6216\u5C1A\u672A\u6CE8\u5165\u3002");
   if (response.ok === false) return toolError("PAGE_ACTION_FAILED", response.error || response.result || "\u9875\u9762\u52A8\u4F5C\u5931\u8D25\uFF1A" + action);
-  if (options.delayMs) await new Promise((resolve) => setTimeout(resolve, options.delayMs));
+  const confirmedInput = action === "type_text" && response.inputSettled === true && response.matchesIntent === true && response.partial === false;
+  if (options.delayMs && !confirmedInput) await new Promise((resolve) => setTimeout(resolve, options.delayMs));
   let after = shouldVerify ? await getPageSnapshot(tabId, { maxElements: 50, maxText: 1600, frameId }).catch(() => null) : null;
   if (shouldVerify && !after && before) {
     const tab = await chrome.tabs.get(tabId).catch(() => null);
